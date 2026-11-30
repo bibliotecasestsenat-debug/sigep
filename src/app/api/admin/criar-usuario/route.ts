@@ -27,10 +27,15 @@ export async function POST(request: Request) {
   }
 
   const body = await request.json()
-  const { nome, email, senha, perfil } = body as { nome: string; email: string; senha: string; perfil: Perfil }
+  const { nome, email, senha, perfil, cnpj } = body as { nome: string; email: string; senha: string; perfil: Perfil; cnpj?: string }
 
   if (!nome || !email || !senha || !perfil) {
     return NextResponse.json({ error: 'Dados incompletos' }, { status: 400 })
+  }
+
+  // CNPJ é obrigatório para perfil empresa
+  if (perfil === 'empresa' && !cnpj) {
+    return NextResponse.json({ error: 'CNPJ é obrigatório para usuários empresa' }, { status: 400 })
   }
 
   // Usar service_role para criar usuário no Auth
@@ -60,6 +65,8 @@ export async function POST(request: Request) {
       email,
       nome,
       perfil,
+      // Incluir CNPJ se fornecido (obrigatório para perfil empresa)
+      ...(cnpj ? { cnpj: cnpj.replace(/\D/g, '') } : {}),
     }, { onConflict: 'id' })
   }
 

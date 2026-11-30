@@ -12,16 +12,18 @@ interface Props { usuariosIniciais: UsuarioComEmail[] }
 const PERFIL_LABEL: Record<string, string> = {
   adm: 'Administrador', coordenacao: 'Coordenação',
   prof_efetivo: 'Professor Efetivo', prof_cnpj: 'Professor CNPJ',
+  empresa: 'Empresa Parceira',
 }
 const PERFIL_COLOR: Record<string, string> = {
   adm: '#7c3aed', coordenacao: '#1d4ed8',
   prof_efetivo: '#16a34a', prof_cnpj: '#d97706',
+  empresa: '#0891b2',
 }
 
 export default function AdminClient({ usuariosIniciais }: Props) {
   const [usuarios, setUsuarios] = useState(usuariosIniciais)
   const [modalAberto, setModalAberto] = useState(false)
-  const [form, setForm] = useState({ nome: '', email: '', senha: '', perfil: 'prof_cnpj' as Perfil })
+  const [form, setForm] = useState({ nome: '', email: '', senha: '', perfil: 'prof_cnpj' as Perfil, cnpj: '' })
   const [loading, setLoading] = useState(false)
   const [erro, setErro] = useState('')
   const [msg, setMsg] = useState('')
@@ -32,11 +34,19 @@ export default function AdminClient({ usuariosIniciais }: Props) {
     if (!form.nome || !form.email || !form.senha) { setErro('Preencha todos os campos.'); return }
     setLoading(true); setErro('')
 
+    // Validação extra para empresa
+    if (form.perfil === 'empresa' && !form.cnpj) {
+      setErro('CNPJ é obrigatório para usuários empresa.'); setLoading(false); return
+    }
+
     // Criar via API route para usar service_role
     const res = await fetch('/api/admin/criar-usuario', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ nome: form.nome, email: form.email, senha: form.senha, perfil: form.perfil }),
+      body: JSON.stringify({
+        nome: form.nome, email: form.email, senha: form.senha, perfil: form.perfil,
+        ...(form.perfil === 'empresa' && form.cnpj ? { cnpj: form.cnpj } : {}),
+      }),
     })
     const json = await res.json()
     if (!res.ok) { setErro(json.error ?? 'Erro ao criar usuário'); setLoading(false); return }
@@ -61,7 +71,7 @@ export default function AdminClient({ usuariosIniciais }: Props) {
           <h1 style={styles.heading}>Administração</h1>
           <p style={styles.sub}>Gerenciamento de usuários do sistema</p>
         </div>
-        <button style={styles.btnPrimary} onClick={() => { setForm({ nome: '', email: '', senha: '', perfil: 'prof_cnpj' }); setErro(''); setModalAberto(true) }}>+ Novo usuário</button>
+        <button style={styles.btnPrimary} onClick={() => { setForm({ nome: '', email: '', senha: '', perfil: 'prof_cnpj', cnpj: '' }); setErro(''); setModalAberto(true) }}>+ Novo usuário</button>
       </div>
 
       {msg && <div style={{ marginBottom: '16px', padding: '14px 16px', background: '#f0fdf4', borderRadius: '8px', fontSize: '13px', color: '#16a34a' }}>{msg}</div>}
@@ -73,6 +83,7 @@ export default function AdminClient({ usuariosIniciais }: Props) {
               <th style={styles.th}>Usuário</th>
               <th style={styles.th}>E-mail</th>
               <th style={styles.th}>Perfil</th>
+              <th style={styles.th}>CNPJ</th>
               <th style={styles.th}>Desde</th>
               <th style={styles.th}>Alterar perfil</th>
             </tr>
@@ -91,6 +102,15 @@ export default function AdminClient({ usuariosIniciais }: Props) {
                   <span style={{ ...styles.badge, color: PERFIL_COLOR[u.perfil], background: PERFIL_COLOR[u.perfil] + '18' }}>
                     {PERFIL_LABEL[u.perfil] ?? u.perfil}
                   </span>
+                </td>
+                <td style={styles.td}>
+                  {(u as any).cnpj ? (
+                    <span style={{ fontFamily: 'monospace', fontSize: '12px', color: '#374151' }}>
+                      {String((u as any).cnpj).replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5')}
+                    </span>
+                  ) : (
+                    <span style={{ color: '#94a3b8', fontSize: '12px' }}>—</span>
+                  )}
                 </td>
                 <td style={styles.td}>{new Date(u.created_at).toLocaleDateString('pt-BR')}</td>
                 <td style={styles.td}>
@@ -124,10 +144,25 @@ export default function AdminClient({ usuariosIniciais }: Props) {
           </div>
           <div style={styles.field}>
             <label style={styles.label}>Perfil *</label>
-            <select style={styles.input} value={form.perfil} onChange={e => setForm(f => ({ ...f, perfil: e.target.value as Perfil }))}>
+            <select style={styles.input} value={form.perfil} onChange={e => setForm(f => ({ ...f, perfil: e.target.value as Perfil, cnpj: '' }))}>
               {Object.entries(PERFIL_LABEL).map(([k,v]) => <option key={k} value={k}>{v}</option>)}
             </select>
           </div>
+          {form.perfil === 'empresa' && (
+            <div style={styles.field}>
+              <label style={styles.label}>CNPJ da empresa *</label>
+              <input
+                style={styles.input}
+                value={form.cnpj}
+                onChange={e => setForm(f => ({ ...f, cnpj: e.target.value }))}
+                placeholder="00.000.000/0000-00"
+                required={form.perfil === 'empresa'}
+              />
+              <span style={{ fontSize: '11px', color: '#94a3b8' }}>
+                Informe o CNPJ que consta nos dados dos aprendizes cadastrados
+              </span>
+            </div>
+          )}
           {erro && <div style={styles.erro}>{erro}</div>}
           <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
             <button type="button" style={styles.btnSecondary} onClick={() => setModalAberto(false)}>Cancelar</button>

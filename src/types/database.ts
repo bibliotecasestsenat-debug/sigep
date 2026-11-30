@@ -1,4 +1,4 @@
-export type Perfil = 'adm' | 'coordenacao' | 'prof_efetivo' | 'prof_cnpj'
+export type Perfil = 'adm' | 'coordenacao' | 'prof_efetivo' | 'prof_cnpj' | 'empresa'
 
 export type StatusAluno = 'ativo' | 'inativo' | 'concluido' | 'cancelado'
 
@@ -15,6 +15,7 @@ export interface Database {
           nome: string
           email: string
           perfil: Perfil
+          cnpj: string | null
           created_at: string
           updated_at: string
         }
@@ -23,6 +24,7 @@ export interface Database {
           nome: string
           email: string
           perfil: Perfil
+          cnpj?: string | null
           created_at?: string
           updated_at?: string
         }
@@ -31,6 +33,7 @@ export interface Database {
           nome?: string
           email?: string
           perfil?: Perfil
+          cnpj?: string | null
           updated_at?: string
         }
       }
