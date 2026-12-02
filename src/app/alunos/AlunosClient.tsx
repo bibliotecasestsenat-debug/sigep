@@ -76,8 +76,13 @@ export default function AlunosClient({ alunosIniciais, turmas, usuario }: Props)
   }
 
   async function recarregar() {
-    const { data } = await supabase.from('alunos').select(`*, turma:turmas(id, codigo_sigop, nome, turno, dias_semana, curso:cursos(nome))`).order('nome')
-    setAlunos(data as Aluno[] ?? [])
+    const todos: Aluno[] = []
+    for (let de = 0; ; de += 1000) {
+      const { data } = await supabase.from('alunos').select(`*, turma:turmas(id, codigo_sigop, nome, turno, dias_semana, curso:cursos(nome))`).order('nome').order('id').range(de, de + 999)
+      todos.push(...((data ?? []) as Aluno[]))
+      if (!data || data.length < 1000) break
+    }
+    setAlunos(todos)
   }
 
   async function salvar(e: React.FormEvent) {

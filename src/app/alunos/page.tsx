@@ -10,7 +10,16 @@ export default async function AlunosPage() {
   // Buscar dados em paralelo para reduzir latência
   const [usuarioRes, alunosRes, turmasRes, cursosRes] = await Promise.all([
     supabase.from('usuarios').select('*').eq('id', user.id).single(),
-    supabase.from('alunos').select(`*, turma:turmas(id, codigo_sigop, nome, turno, dias_semana, curso:cursos(id, nome))`).order('nome'),
+    // A API devolve no máximo 1.000 linhas por consulta: busca em páginas
+    (async () => {
+      const todos: unknown[] = []
+      for (let de = 0; ; de += 1000) {
+        const { data } = await supabase.from('alunos').select(`*, turma:turmas(id, codigo_sigop, nome, turno, dias_semana, curso:cursos(id, nome))`).order('nome').order('id').range(de, de + 999)
+        todos.push(...(data ?? []))
+        if (!data || data.length < 1000) break
+      }
+      return { data: todos }
+    })(),
     supabase.from('turmas').select('id, codigo_sigop, nome, turno, curso:cursos(nome)').order('codigo_sigop'),
     supabase.from('cursos').select('id, nome').order('nome'),
   ])
@@ -19,7 +28,7 @@ export default async function AlunosPage() {
 
   return (
     <AlunosClient
-      alunosIniciais={alunosRes.data ?? []}
+      alunosIniciais={(alunosRes.data ?? []) as never}
       turmas={turmasRes.data ?? []}
       cursos={cursosRes.data ?? []}
       usuario={usuarioRes.data}

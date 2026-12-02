@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useCallback } from 'react'
+import { useState, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import type { Usuario, StatusFrequencia } from '@/types/database'
 
@@ -51,7 +51,12 @@ export default function FrequenciaClient({ turmas, usuario }: Props) {
   const [filtroCurso, setFiltroCurso] = useState('')
   const [turmasSelecionadas, setTurmasSelecionadas] = useState<Turma[]>([])
   const [alunos, setAlunos] = useState<Aluno[]>([])
-  const [data, setData] = useState(new Date().toISOString().split('T')[0])
+  // Data local (toISOString usaria UTC e viraria o dia depois das 21h)
+  const [data, setData] = useState(() => {
+    const h = new Date()
+    return `${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, '0')}-${String(h.getDate()).padStart(2, '0')}`
+  })
+  const consultaAtual = useRef(0)
   const [registros, setRegistros] = useState<Record<string, RegistroFreq>>({})
   const [loading, setLoading] = useState(false)
   const [salvando, setSalvando] = useState(false)
@@ -60,16 +65,16 @@ export default function FrequenciaClient({ turmas, usuario }: Props) {
 
   const cursos = Array.from(new Set(turmas.map(t => (t.curso as { nome: string } | null)?.nome).filter(Boolean))) as string[]
 
-  const buscarPorCodigo = useCallback(async () => {
+  async function buscarPorCodigo() {
     if (!codigoDigitado.trim()) return
     setLoading(true); setMsg('')
     const { data: turma } = await supabase.from('turmas').select('id, codigo_sigop, nome, turno, dias_semana, curso:cursos(nome)').eq('codigo_sigop', codigoDigitado.trim().toUpperCase()).maybeSingle()
     if (!turma) { setMsg('Turma não encontrada.'); setLoading(false); return }
     await carregarAlunos([turma as Turma])
     setLoading(false)
-  }, [codigoDigitado, supabase])
+  }
 
-  const buscarPorFiltro = useCallback(async () => {
+  async function buscarPorFiltro() {
     setLoading(true); setMsg('')
     let query = supabase.from('turmas').select('id, codigo_sigop, nome, turno, dias_semana, curso:cursos(nome)')
     if (filtroTurno) query = query.eq('turno', filtroTurno)
@@ -81,7 +86,7 @@ export default function FrequenciaClient({ turmas, usuario }: Props) {
     if (!resultado.length) { setMsg('Nenhuma turma encontrada com esse filtro.'); setLoading(false); return }
     await carregarAlunos(resultado)
     setLoading(false)
-  }, [filtroTurno, filtroDia, filtroCurso, supabase])
+  }
 
   async function carregarAlunos(ts: Turma[]) {
     setTurmasSelecionadas(ts)
@@ -90,8 +95,15 @@ export default function FrequenciaClient({ turmas, usuario }: Props) {
     const lista = als ?? []
     setAlunos(lista as Aluno[])
     // Carregar registros existentes
-    const { data: freqs } = await supabase.from('frequencias').select('aluno_id, status, justificativa').in('turma_id', ids).eq('data', data)
-    setRegistros(montarRegistros(lista as Aluno[], freqs as FreqBanco[] | null))
+    await carregarRegistros(ids, lista as Aluno[], data)
+  }
+
+  /** Busca a chamada salva; ignora respostas que chegam depois de uma consulta mais nova */
+  async function carregarRegistros(turmaIds: string[], lista: Aluno[], dia: string) {
+    const minha = ++consultaAtual.current
+    const { data: freqs } = await supabase.from('frequencias').select('aluno_id, status, justificativa').in('turma_id', turmaIds).eq('data', dia)
+    if (minha !== consultaAtual.current) return
+    setRegistros(montarRegistros(lista, freqs as FreqBanco[] | null))
   }
 
   function marcarStatus(alunoId: string, status: StatusFrequencia) {
@@ -212,10 +224,10 @@ export default function FrequenciaClient({ turmas, usuario }: Props) {
                   }}
                   value={data}
                   onChange={async e => {
-                    setData(e.target.value)
-                    if (turmasSelecionadas.length) {
-                      const { data: freqs } = await supabase.from('frequencias').select('aluno_id, status, justificativa').in('turma_id', turmasSelecionadas.map(t => t.id)).eq('data', e.target.value)
-                      setRegistros(montarRegistros(alunos, freqs as FreqBanco[] | null))
+                    const novo = e.target.value
+                    setData(novo)
+                    if (turmasSelecionadas.length && /^\d{4}-\d{2}-\d{2}$/.test(novo) && novo >= '2000-01-01') {
+                      await carregarRegistros(turmasSelecionadas.map(t => t.id), alunos, novo)
                     }
                   }}
                 />
