@@ -48,17 +48,10 @@ const PERFIL_LABEL: Record<string, string> = {
   empresa:      'Empresa Parceira',
 }
 
-// Logo SEST SENAT inline SVG ─────────────────────────────────────────────────
+// Logo SEST SENAT oficial ─────────────────────────────────────────────────
 function LogoSidebar() {
   return (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 52" width="220" height="44" style={{ display: 'block' }}>
-      {/* SEST */}
-      <text x="0" y="30" fontFamily="Arial,sans-serif" fontWeight="800" fontSize="22" fill="#FFFFFF" letterSpacing="2">SEST</text>
-      {/* separador */}
-      <line x1="82" y1="6" x2="82" y2="44" stroke="rgba(255,255,255,0.3)" strokeWidth="1.5"/>
-      {/* SENAT */}
-      <text x="92" y="30" fontFamily="Arial,sans-serif" fontWeight="800" fontSize="22" fill="#FFFFFF" letterSpacing="2">SENAT</text>
-    </svg>
+    <img src="/logo-sest-senat-branco.png" alt="SEST SENAT" style={{ height: '36px', width: 'auto', display: 'block' }} />
   )
 }
 

@@ -46,14 +46,8 @@ export default function RedefinirSenhaPage() {
     <div style={s.page}>
       <div style={s.card}>
         <div style={s.logoArea}>
-          <div style={s.logoMark}>
-            <svg viewBox="0 0 44 44" width="44" height="44" fill="none">
-              <rect width="44" height="44" rx="10" fill="#002969"/>
-              <text x="6" y="17" fontFamily="Arial" fontWeight="800" fontSize="10" fill="#fff" letterSpacing="1">SEST</text>
-              <line x1="6" y1="22" x2="38" y2="22" stroke="rgba(255,255,255,0.25)" strokeWidth="1"/>
-              <text x="6" y="34" fontFamily="Arial" fontWeight="800" fontSize="10" fill="#fff" letterSpacing="1">SENAT</text>
-            </svg>
-          </div>
+          <img src="/logo-sest-senat.png" alt="SEST SENAT" style={s.logoImg} />
+          <div style={s.logoDivider} />
           <div>
             <div style={s.logoText}>SIGEP</div>
             <div style={s.logoSub}>Sistema de Gestão do Programa de Aprendizagem</div>
@@ -134,7 +128,8 @@ const s: Record<string, React.CSSProperties> = {
     boxShadow: '0 32px 80px rgba(0,0,0,0.35)',
   },
   logoArea: { display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '24px' },
-  logoMark: { flexShrink: 0 },
+  logoImg: { height: '36px', width: 'auto', flexShrink: 0 },
+  logoDivider: { width: '1px', height: '36px', background: '#dde3ea', flexShrink: 0 },
   logoText: { fontSize: '26px', fontWeight: '800', color: '#002969', letterSpacing: '-0.5px', lineHeight: 1 },
   logoSub: { fontSize: '11px', color: '#64748b', marginTop: '3px', lineHeight: 1.3 },
   divider: { height: '1px', background: '#e8ecf0', marginBottom: '24px' },
