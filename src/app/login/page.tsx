@@ -4,11 +4,16 @@ import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 
+type Modo = 'login' | 'recuperar'
+
 export default function LoginPage() {
+  const [modo, setModo] = useState<Modo>('login')
   const [email, setEmail] = useState('')
   const [senha, setSenha] = useState('')
+  const [verSenha, setVerSenha] = useState(false)
   const [loading, setLoading] = useState(false)
   const [erro, setErro] = useState('')
+  const [sucesso, setSucesso] = useState('')
   const router = useRouter()
   const supabase = createClient()
 
@@ -17,10 +22,7 @@ export default function LoginPage() {
     setLoading(true)
     setErro('')
 
-    const { error } = await supabase.auth.signInWithPassword({
-      email,
-      password: senha,
-    })
+    const { error } = await supabase.auth.signInWithPassword({ email, password: senha })
 
     if (error) {
       setErro('E-mail ou senha incorretos. Verifique e tente novamente.')
@@ -32,190 +34,300 @@ export default function LoginPage() {
     router.refresh()
   }
 
+  const handleRecuperar = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setLoading(true)
+    setErro('')
+    setSucesso('')
+
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/redefinir-senha`,
+    })
+
+    setLoading(false)
+
+    if (error) {
+      setErro('Não foi possível enviar o e-mail. Verifique o endereço informado.')
+      return
+    }
+
+    setSucesso('Link de redefinição enviado! Verifique sua caixa de entrada.')
+  }
+
   return (
-    <div style={styles.container}>
-      <div style={styles.card}>
-        {/* Logo / Header */}
-        <div style={styles.header}>
-          {/* Logo SEST SENAT oficial */}
-          <div style={styles.logoWrap}>
-            <div style={styles.logoBox}>
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 56" width="220" height="42">
-                {/* SEST */}
-                <text x="8" y="34" fontFamily="Arial,sans-serif" fontWeight="800" fontSize="24" fill="#FFFFFF" letterSpacing="2">SEST</text>
-                <text x="8" y="48" fontFamily="Arial,sans-serif" fontWeight="400" fontSize="7" fill="rgba(255,255,255,0.65)" letterSpacing="0.4">SERVIÇO SOCIAL DO TRANSPORTE</text>
-                {/* divisor */}
-                <line x1="102" y1="6" x2="102" y2="50" stroke="rgba(255,255,255,0.3)" strokeWidth="1.5"/>
-                {/* SENAT */}
-                <text x="112" y="34" fontFamily="Arial,sans-serif" fontWeight="800" fontSize="24" fill="#FFFFFF" letterSpacing="2">SENAT</text>
-                <text x="112" y="48" fontFamily="Arial,sans-serif" fontWeight="400" fontSize="7" fill="rgba(255,255,255,0.65)" letterSpacing="0.4">SERV. NAC. DE APRENDIZAGEM DO TRANSPORTE</text>
-              </svg>
-            </div>
+    <div style={s.page}>
+      <div style={s.card}>
+
+        {/* Logo */}
+        <div style={s.logoArea}>
+          <div style={s.logoMark}>
+            <svg viewBox="0 0 44 44" width="44" height="44" fill="none">
+              <rect width="44" height="44" rx="10" fill="#002969"/>
+              <text x="6" y="17" fontFamily="Arial" fontWeight="800" fontSize="10" fill="#fff" letterSpacing="1">SEST</text>
+              <line x1="6" y1="22" x2="38" y2="22" stroke="rgba(255,255,255,0.25)" strokeWidth="1"/>
+              <text x="6" y="34" fontFamily="Arial" fontWeight="800" fontSize="10" fill="#fff" letterSpacing="1">SENAT</text>
+            </svg>
           </div>
-          <h1 style={styles.title}>SIGEP</h1>
-          <p style={styles.subtitle}>Sistema de Gestão do Programa de Aprendizagem</p>
-          <p style={styles.unit}>Unidade Operacional Serra — DN122</p>
+          <div>
+            <div style={s.logoText}>SIGEP</div>
+            <div style={s.logoSub}>Sistema de Gestão do Programa de Aprendizagem</div>
+          </div>
         </div>
 
-        {/* Form */}
-        <form onSubmit={handleLogin} style={styles.form}>
-          <div style={styles.field}>
-            <label style={styles.label} htmlFor="email">E-mail institucional</label>
+        <div style={s.divider}/>
+
+        {/* Título da seção */}
+        <div style={s.sectionTitle}>
+          {modo === 'login' ? 'Acesso ao sistema' : 'Recuperar senha'}
+        </div>
+        <div style={s.sectionSub}>
+          {modo === 'login'
+            ? 'Unidade Operacional Serra — DN122'
+            : 'Informe seu e-mail institucional para receber o link de redefinição'}
+        </div>
+
+        {/* Formulário */}
+        <form onSubmit={modo === 'login' ? handleLogin : handleRecuperar} style={s.form}>
+          <div style={s.field}>
+            <label style={s.label}>E-MAIL</label>
             <input
-              id="email"
               type="email"
               value={email}
               onChange={e => setEmail(e.target.value)}
               placeholder="usuario@sestsenat.org.br"
               required
-              style={styles.input}
+              style={s.input}
               autoComplete="email"
             />
           </div>
 
-          <div style={styles.field}>
-            <label style={styles.label} htmlFor="senha">Senha</label>
-            <input
-              id="senha"
-              type="password"
-              value={senha}
-              onChange={e => setSenha(e.target.value)}
-              placeholder="••••••••"
-              required
-              style={styles.input}
-              autoComplete="current-password"
-            />
-          </div>
-
-          {erro && (
-            <div style={styles.erro}>
-              <span>⚠</span> {erro}
+          {modo === 'login' && (
+            <div style={s.field}>
+              <div style={s.labelRow}>
+                <label style={s.label}>SENHA</label>
+                <button
+                  type="button"
+                  style={s.verBtn}
+                  onClick={() => setVerSenha(v => !v)}
+                >
+                  {verSenha ? 'Ocultar' : 'Mostrar'}
+                </button>
+              </div>
+              <input
+                type={verSenha ? 'text' : 'password'}
+                value={senha}
+                onChange={e => setSenha(e.target.value)}
+                placeholder="••••••••"
+                required
+                style={s.input}
+                autoComplete="current-password"
+              />
             </div>
           )}
+
+          {erro && <div style={s.erro}>⚠ {erro}</div>}
+          {sucesso && <div style={s.sucesso}>✓ {sucesso}</div>}
 
           <button
             type="submit"
             disabled={loading}
-            style={{
-              ...styles.btn,
-              opacity: loading ? 0.7 : 1,
-              cursor: loading ? 'not-allowed' : 'pointer',
-            }}
+            style={{ ...s.btn, opacity: loading ? 0.75 : 1, cursor: loading ? 'not-allowed' : 'pointer' }}
           >
-            {loading ? 'Entrando…' : 'Entrar no sistema'}
+            {loading
+              ? (modo === 'login' ? 'Entrando…' : 'Enviando…')
+              : (modo === 'login' ? '→ Entrar no Sistema' : '→ Enviar link de recuperação')}
           </button>
         </form>
 
-        <p style={styles.footer}>
-          Para redefinir sua senha, entre em contato com a coordenação.
-        </p>
+        {/* Alternar modo */}
+        <div style={s.toggle}>
+          {modo === 'login' ? (
+            <>
+              Esqueceu sua senha?{' '}
+              <button style={s.link} onClick={() => { setModo('recuperar'); setErro(''); setSucesso('') }}>
+                Recuperar acesso
+              </button>
+            </>
+          ) : (
+            <button style={s.link} onClick={() => { setModo('login'); setErro(''); setSucesso('') }}>
+              ← Voltar ao login
+            </button>
+          )}
+        </div>
+
+        {/* Rodapé */}
+        <div style={s.footer}>
+          <span style={s.footerText}>CNT / SEST SENAT / ITL</span>
+          <span style={s.footerSep}>·</span>
+          <span style={s.footerText}>Sistema Transporte</span>
+        </div>
       </div>
     </div>
   )
 }
 
-const styles: Record<string, React.CSSProperties> = {
-  container: {
+const s: Record<string, React.CSSProperties> = {
+  page: {
     minHeight: '100vh',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    background: 'linear-gradient(135deg, #002969 0%, #004488 50%, #002244 100%)',
-    padding: '24px',
+    background: 'linear-gradient(145deg, #001f52 0%, #0040a0 55%, #001a44 100%)',
+    padding: '24px 16px',
+    fontFamily: "'Inter', 'Segoe UI', Arial, sans-serif",
   },
   card: {
     background: '#fff',
-    borderRadius: '16px',
-    padding: '48px 40px',
+    borderRadius: '20px',
+    padding: '44px 40px 36px',
     width: '100%',
-    maxWidth: '420px',
-    boxShadow: '0 20px 60px rgba(0,0,0,0.3)',
+    maxWidth: '460px',
+    boxShadow: '0 32px 80px rgba(0,0,0,0.35)',
   },
-  header: {
-    textAlign: 'center',
-    marginBottom: '36px',
-  },
-  logoWrap: {
+  logoArea: {
     display: 'flex',
-    justifyContent: 'center',
-    marginBottom: '20px',
+    alignItems: 'center',
+    gap: '16px',
+    marginBottom: '24px',
   },
-  logoBox: {
-    background: '#002969',
-    borderRadius: '12px',
-    padding: '14px 20px',
-    display: 'inline-flex',
-    boxShadow: '0 4px 16px rgba(0,41,105,0.3)',
+  logoMark: {
+    flexShrink: 0,
   },
-  title: {
-    fontSize: '28px',
-    fontWeight: '700',
+  logoText: {
+    fontSize: '26px',
+    fontWeight: '800',
     color: '#002969',
     letterSpacing: '-0.5px',
+    lineHeight: 1,
   },
-  subtitle: {
-    fontSize: '14px',
+  logoSub: {
+    fontSize: '11px',
     color: '#64748b',
-    marginTop: '4px',
+    marginTop: '3px',
+    lineHeight: 1.3,
   },
-  unit: {
-    fontSize: '12px',
-    color: '#94a3b8',
-    marginTop: '4px',
-    fontWeight: '500',
+  divider: {
+    height: '1px',
+    background: '#e8ecf0',
+    marginBottom: '24px',
+  },
+  sectionTitle: {
+    fontSize: '20px',
+    fontWeight: '700',
+    color: '#0f172a',
+    marginBottom: '4px',
+  },
+  sectionSub: {
+    fontSize: '13px',
+    color: '#64748b',
+    marginBottom: '28px',
   },
   form: {
     display: 'flex',
     flexDirection: 'column',
-    gap: '20px',
+    gap: '18px',
   },
   field: {
     display: 'flex',
     flexDirection: 'column',
     gap: '6px',
   },
+  labelRow: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
   label: {
-    fontSize: '13px',
+    fontSize: '11px',
+    fontWeight: '700',
+    color: '#475569',
+    letterSpacing: '0.08em',
+  },
+  verBtn: {
+    background: 'none',
+    border: 'none',
+    fontSize: '11px',
+    color: '#002969',
+    cursor: 'pointer',
     fontWeight: '600',
-    color: '#374151',
+    padding: 0,
   },
   input: {
-    padding: '12px 14px',
-    border: '1.5px solid #e2e8f0',
-    borderRadius: '8px',
+    padding: '13px 16px',
+    border: '1.5px solid #dde3ea',
+    borderRadius: '10px',
     fontSize: '14px',
     color: '#1e293b',
+    background: '#f4f7fb',
     outline: 'none',
     transition: 'border-color 0.2s',
-    background: '#f8fafc',
+    width: '100%',
+    boxSizing: 'border-box',
   },
   erro: {
     padding: '12px 14px',
-    background: '#fef2f2',
-    border: '1px solid #fecaca',
+    background: '#fff1f2',
+    border: '1px solid #fecdd3',
     borderRadius: '8px',
-    color: '#dc2626',
+    color: '#be123c',
     fontSize: '13px',
-    display: 'flex',
-    gap: '8px',
-    alignItems: 'center',
+    fontWeight: '500',
+  },
+  sucesso: {
+    padding: '12px 14px',
+    background: '#f0fdf4',
+    border: '1px solid #bbf7d0',
+    borderRadius: '8px',
+    color: '#15803d',
+    fontSize: '13px',
+    fontWeight: '500',
   },
   btn: {
-    padding: '14px',
+    padding: '15px',
     background: '#002969',
     color: '#fff',
     border: 'none',
-    borderRadius: '8px',
+    borderRadius: '10px',
     fontSize: '15px',
-    fontWeight: '600',
+    fontWeight: '700',
     letterSpacing: '0.3px',
-    transition: 'background 0.2s',
     marginTop: '4px',
+    transition: 'background 0.2s',
+  },
+  toggle: {
+    marginTop: '20px',
+    textAlign: 'center',
+    fontSize: '13px',
+    color: '#64748b',
+  },
+  link: {
+    background: 'none',
+    border: 'none',
+    color: '#002969',
+    fontWeight: '700',
+    fontSize: '13px',
+    cursor: 'pointer',
+    textDecoration: 'underline',
+    padding: 0,
   },
   footer: {
-    marginTop: '24px',
+    marginTop: '28px',
+    paddingTop: '20px',
+    borderTop: '1px solid #e8ecf0',
     textAlign: 'center',
-    fontSize: '12px',
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: '8px',
+  },
+  footerText: {
+    fontSize: '11px',
     color: '#94a3b8',
+    fontWeight: '600',
+    letterSpacing: '0.05em',
+  },
+  footerSep: {
+    color: '#cbd5e1',
+    fontSize: '12px',
   },
 }
