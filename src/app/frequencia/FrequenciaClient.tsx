@@ -2,11 +2,31 @@
 
 import { useState, useCallback } from 'react'
 import { createClient } from '@/lib/supabase/client'
-import type { Usuario } from '@/types/database'
+import type { Usuario, StatusFrequencia } from '@/types/database'
 
 type Turma = { id: string; codigo_sigop: string; nome: string; turno: string; dias_semana?: string[]; curso?: { nome: string } | null }
-type Aluno = { id: string; nome: string; matricula: string; status: string }
-type RegistroFreq = { aluno_id: string; presente: boolean; justificativa?: string }
+type Aluno = { id: string; nome: string; matricula: string; status: string; turma_id: string }
+type RegistroFreq = { aluno_id: string; status: StatusFrequencia; justificativa?: string }
+type FreqBanco = { aluno_id: string; status: StatusFrequencia; justificativa?: string | null }
+
+// Mesmos códigos da planilha da unidade
+const STATUS_OPCOES: { valor: StatusFrequencia; sigla: string; label: string; cor: string; fundo: string }[] = [
+  { valor: 'presente',    sigla: 'P',  label: 'Presente',    cor: '#fff', fundo: '#16a34a' },
+  { valor: 'falta',       sigla: 'F',  label: 'Falta',       cor: '#fff', fundo: '#dc2626' },
+  { valor: 'justificada', sigla: 'J',  label: 'Justificada', cor: '#fff', fundo: '#d97706' },
+  { valor: 'empresa',     sigla: 'E',  label: 'Empresa',     cor: '#fff', fundo: '#2E72E0' },
+  { valor: 'greve',       sigla: 'GR', label: 'Greve',       cor: '#fff', fundo: '#64748b' },
+  { valor: 'suspenso',    sigla: 'S',  label: 'Suspenso',    cor: '#fff', fundo: '#7c3aed' },
+]
+const CONTA_PRESENCA: StatusFrequencia[] = ['presente', 'empresa']
+const PEDE_MOTIVO: StatusFrequencia[] = ['falta', 'justificada', 'suspenso']
+
+function montarRegistros(alunos: Aluno[], freqs: FreqBanco[] | null): Record<string, RegistroFreq> {
+  const map: Record<string, RegistroFreq> = {}
+  alunos.forEach(a => { map[a.id] = { aluno_id: a.id, status: 'falta' } })
+  ;(freqs ?? []).forEach(f => { map[f.aluno_id] = { aluno_id: f.aluno_id, status: f.status, justificativa: f.justificativa ?? undefined } })
+  return map
+}
 
 interface Props { turmas: Turma[]; usuario: Usuario }
 
@@ -66,43 +86,42 @@ export default function FrequenciaClient({ turmas, usuario }: Props) {
   async function carregarAlunos(ts: Turma[]) {
     setTurmasSelecionadas(ts)
     const ids = ts.map(t => t.id)
-    const { data: als } = await supabase.from('alunos').select('id, nome, matricula, status').in('turma_id', ids).eq('status', 'ativo').order('nome')
+    const { data: als } = await supabase.from('alunos').select('id, nome, matricula, status, turma_id').in('turma_id', ids).eq('status', 'ativo').order('nome')
     const lista = als ?? []
     setAlunos(lista as Aluno[])
     // Carregar registros existentes
-    const { data: freqs } = await supabase.from('frequencias').select('aluno_id, presente, justificativa').in('turma_id', ids).eq('data', data)
-    const map: Record<string, RegistroFreq> = {}
-    lista.forEach((a: Aluno) => { map[a.id] = { aluno_id: a.id, presente: false } })
-    ;(freqs ?? []).forEach((f: { aluno_id: string; presente: boolean; justificativa?: string }) => { map[f.aluno_id] = { aluno_id: f.aluno_id, presente: f.presente, justificativa: f.justificativa } })
-    setRegistros(map)
+    const { data: freqs } = await supabase.from('frequencias').select('aluno_id, status, justificativa').in('turma_id', ids).eq('data', data)
+    setRegistros(montarRegistros(lista as Aluno[], freqs as FreqBanco[] | null))
   }
 
-  function togglePresenca(alunoId: string) {
-    setRegistros(r => ({ ...r, [alunoId]: { ...r[alunoId], presente: !r[alunoId]?.presente } }))
+  function marcarStatus(alunoId: string, status: StatusFrequencia) {
+    setRegistros(r => ({ ...r, [alunoId]: { ...r[alunoId], aluno_id: alunoId, status } }))
   }
-  function marcarTodos(presente: boolean) {
-    setRegistros(r => { const novo = { ...r }; alunos.forEach(a => { novo[a.id] = { ...novo[a.id], presente } }); return novo })
+  function marcarTodos(status: StatusFrequencia) {
+    setRegistros(r => { const novo = { ...r }; alunos.forEach(a => { novo[a.id] = { ...novo[a.id], aluno_id: a.id, status } }); return novo })
   }
 
   async function salvar() {
     if (!alunos.length) return
     setSalvando(true); setMsg('')
-    const turmaId = turmasSelecionadas[0]?.id // para chamada simples
-    const payload = alunos.map(a => ({
+    const payload = alunos.map(a => {
+      const status = registros[a.id]?.status ?? 'falta'
+      return {
       aluno_id: a.id,
-      turma_id: turmaId,
+      turma_id: a.turma_id,
       data,
-      presente: registros[a.id]?.presente ?? false,
-      justificativa: registros[a.id]?.justificativa || null,
+      status,
+      presente: CONTA_PRESENCA.includes(status),
+      justificativa: PEDE_MOTIVO.includes(status) ? (registros[a.id]?.justificativa || null) : null,
       registrado_por: usuario.id,
-    }))
+    }})
     const { error } = await supabase.from('frequencias').upsert(payload, { onConflict: 'aluno_id,data' })
     if (error) { setMsg('Erro ao salvar: ' + error.message); setSalvando(false); return }
     setMsg(`✅ Frequência de ${new Date(data + 'T00:00:00').toLocaleDateString('pt-BR')} salva com sucesso!`)
     setSalvando(false)
   }
 
-  const presentes = alunos.filter(a => registros[a.id]?.presente).length
+  const presentes = alunos.filter(a => CONTA_PRESENCA.includes(registros[a.id]?.status ?? 'falta')).length
 
   return (
     <div style={styles.page}>
@@ -195,11 +214,8 @@ export default function FrequenciaClient({ turmas, usuario }: Props) {
                   onChange={async e => {
                     setData(e.target.value)
                     if (turmasSelecionadas.length) {
-                      const { data: freqs } = await supabase.from('frequencias').select('aluno_id, presente, justificativa').in('turma_id', turmasSelecionadas.map(t => t.id)).eq('data', e.target.value)
-                      const map: Record<string, RegistroFreq> = {}
-                      alunos.forEach(a => { map[a.id] = { aluno_id: a.id, presente: false } })
-                      ;(freqs ?? []).forEach((f: { aluno_id: string; presente: boolean; justificativa?: string }) => { map[f.aluno_id] = { aluno_id: f.aluno_id, presente: f.presente, justificativa: f.justificativa } })
-                      setRegistros(map)
+                      const { data: freqs } = await supabase.from('frequencias').select('aluno_id, status, justificativa').in('turma_id', turmasSelecionadas.map(t => t.id)).eq('data', e.target.value)
+                      setRegistros(montarRegistros(alunos, freqs as FreqBanco[] | null))
                     }
                   }}
                 />
@@ -212,47 +228,64 @@ export default function FrequenciaClient({ turmas, usuario }: Props) {
                 </div>
               )}
               <div style={{ display: 'flex', gap: '8px' }}>
-                <button style={styles.btnOutline} onClick={() => marcarTodos(true)}>✓ Todos presentes</button>
-                <button style={styles.btnOutline} onClick={() => marcarTodos(false)}>✗ Todos ausentes</button>
+                <button style={styles.btnOutline} onClick={() => marcarTodos('presente')}>✓ Todos presentes</button>
+                <button style={styles.btnOutline} onClick={() => marcarTodos('falta')}>✗ Todos com falta</button>
+                <button style={styles.btnOutline} onClick={() => marcarTodos('greve')}>Greve (todos)</button>
               </div>
             </div>
           </div>
 
-          <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: '16px' }}>
+          <p style={{ fontSize: '12px', color: '#64748b', margin: '16px 0 0' }}>
+            P = Presente · F = Falta · J = Falta justificada · E = Na empresa · GR = Greve · S = Suspenso
+          </p>
+          <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: '8px' }}>
             <thead>
               <tr style={styles.thead}>
                 <th style={styles.th}>Matrícula</th>
                 <th style={styles.th}>Nome</th>
-                <th style={{ ...styles.th, textAlign: 'center' as const }}>Presença</th>
-                <th style={styles.th}>Justificativa (falta)</th>
+                <th style={{ ...styles.th, textAlign: 'center' as const }}>Registro</th>
+                <th style={styles.th}>Motivo / justificativa</th>
               </tr>
             </thead>
             <tbody>
               {alunos.map((a, i) => {
                 const reg = registros[a.id]
-                const presente = reg?.presente ?? false
+                const status = reg?.status ?? 'falta'
                 return (
-                  <tr key={a.id} style={{ background: presente ? '#f0fdf4' : i % 2 === 0 ? '#fff' : '#f8fafc' }}>
+                  <tr key={a.id} style={{ background: i % 2 === 0 ? '#fff' : '#f8fafc' }}>
                     <td style={styles.td}><code style={styles.code}>{a.matricula}</code></td>
                     <td style={{ ...styles.td, fontWeight: 500 }}>{a.nome}</td>
                     <td style={{ ...styles.td, textAlign: 'center' as const }}>
-                      <button
-                        onClick={() => togglePresenca(a.id)}
-                        style={{
-                          ...styles.btnPresenca,
-                          background: presente ? '#16a34a' : '#f1f5f9',
-                          color: presente ? '#fff' : '#64748b',
-                          borderColor: presente ? '#16a34a' : '#e2e8f0',
-                        }}
-                      >
-                        {presente ? '✓ Presente' : '✗ Ausente'}
-                      </button>
+                      <div role="radiogroup" aria-label={`Registro de ${a.nome}`} style={{ display: 'inline-flex', gap: '4px', flexWrap: 'wrap' as const, justifyContent: 'center' }}>
+                        {STATUS_OPCOES.map(op => {
+                          const ativo = status === op.valor
+                          return (
+                            <button
+                              key={op.valor}
+                              type="button"
+                              role="radio"
+                              aria-checked={ativo}
+                              title={op.label}
+                              onClick={() => marcarStatus(a.id, op.valor)}
+                              style={{
+                                ...styles.btnPresenca,
+                                minWidth: '38px', padding: '6px 8px',
+                                background: ativo ? op.fundo : '#f1f5f9',
+                                color: ativo ? op.cor : '#64748b',
+                                borderColor: ativo ? op.fundo : '#e2e8f0',
+                              }}
+                            >
+                              {op.sigla}
+                            </button>
+                          )
+                        })}
+                      </div>
                     </td>
                     <td style={styles.td}>
-                      {!presente && (
+                      {PEDE_MOTIVO.includes(status) && (
                         <input
                           style={{ ...styles.input, fontSize: '12px', padding: '6px 10px' }}
-                          placeholder="Motivo da falta (opcional)"
+                          placeholder={status === 'falta' ? 'Motivo da falta (opcional)' : 'Atestado, declaração ou motivo'}
                           value={reg?.justificativa ?? ''}
                           onChange={e => setRegistros(r => ({ ...r, [a.id]: { ...r[a.id], justificativa: e.target.value } }))}
                         />

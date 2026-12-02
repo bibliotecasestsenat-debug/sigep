@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import type { Usuario, Perfil } from '@/types/database'
 import Modal from '@/components/ui/Modal'
@@ -71,7 +72,10 @@ export default function AdminClient({ usuariosIniciais }: Props) {
           <h1 style={styles.heading}>Administração</h1>
           <p style={styles.sub}>Gerenciamento de usuários do sistema</p>
         </div>
+        <div style={{ display: 'flex', gap: '8px' }}>
+        <Link href="/admin/importar" style={{ ...styles.btnPrimary, background: '#fff', color: '#002969', border: '1px solid #002969', textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>Importar planilha</Link>
         <button style={styles.btnPrimary} onClick={() => { setForm({ nome: '', email: '', senha: '', perfil: 'prof_cnpj', cnpj: '' }); setErro(''); setModalAberto(true) }}>+ Novo usuário</button>
+        </div>
       </div>
 
       {msg && <div style={{ marginBottom: '16px', padding: '14px 16px', background: '#f0fdf4', borderRadius: '8px', fontSize: '13px', color: '#16a34a' }}>{msg}</div>}

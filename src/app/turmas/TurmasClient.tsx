@@ -7,6 +7,7 @@ import Modal from '@/components/ui/Modal'
 
 type Curso = { id: string; nome: string }
 type Professor = { id: string; nome: string; perfil: string }
+type Sala = { id: string; nome: string }
 type Turma = {
   id: string
   codigo_sigop: string
@@ -16,6 +17,8 @@ type Turma = {
   data_inicio: string
   data_termino: string
   local?: string
+  sala_id?: string | null
+  sala?: Sala | null
   vagas?: number
   curso: Curso | null
   professor: Professor | null
@@ -25,6 +28,7 @@ interface Props {
   turmasIniciais: Turma[]
   cursos: Curso[]
   professores: Professor[]
+  salas: Sala[]
   usuario: Usuario
 }
 
@@ -50,7 +54,7 @@ function fmt(d: string) {
   return `${day}/${m}/${y}`
 }
 
-export default function TurmasClient({ turmasIniciais, cursos, professores, usuario }: Props) {
+export default function TurmasClient({ turmasIniciais, cursos, professores, salas, usuario }: Props) {
   const [turmas, setTurmas] = useState(turmasIniciais)
   const [modalAberto, setModalAberto] = useState(false)
   const [editando, setEditando] = useState<Turma | null>(null)
@@ -70,13 +74,13 @@ export default function TurmasClient({ turmasIniciais, cursos, professores, usua
     dias_semana: [] as string[],
     data_inicio: '',
     data_termino: '',
-    local: '',
+    sala_id: '',
     vagas: '',
   })
 
   function abrirNovo() {
     setEditando(null)
-    setForm({ codigo_sigop: '', nome: '', curso_id: '', professor_id: '', turno: 'manha', dias_semana: [], data_inicio: '', data_termino: '', local: '', vagas: '' })
+    setForm({ codigo_sigop: '', nome: '', curso_id: '', professor_id: '', turno: 'manha', dias_semana: [], data_inicio: '', data_termino: '', sala_id: '', vagas: '' })
     setErro('')
     setModalAberto(true)
   }
@@ -92,7 +96,7 @@ export default function TurmasClient({ turmasIniciais, cursos, professores, usua
       dias_semana: t.dias_semana ?? [],
       data_inicio: t.data_inicio,
       data_termino: t.data_termino,
-      local: t.local ?? '',
+      sala_id: t.sala_id ?? '',
       vagas: t.vagas?.toString() ?? '',
     })
     setErro('')
@@ -126,7 +130,8 @@ export default function TurmasClient({ turmasIniciais, cursos, professores, usua
       dias_semana: form.dias_semana,
       data_inicio: form.data_inicio,
       data_termino: form.data_termino,
-      local: form.local || null,
+      sala_id: form.sala_id || null,
+      local: salas.find(s => s.id === form.sala_id)?.nome ?? null,
       vagas: form.vagas ? parseInt(form.vagas) : null,
     }
 
@@ -139,7 +144,7 @@ export default function TurmasClient({ turmasIniciais, cursos, professores, usua
     }
 
     // Recarregar
-    const { data } = await supabase.from('turmas').select(`*, curso:cursos(id, nome), professor:usuarios(id, nome, perfil)`).order('created_at', { ascending: false })
+    const { data } = await supabase.from('turmas').select(`*, curso:cursos(id, nome), professor:usuarios(id, nome, perfil), sala:salas(id, nome)`).order('created_at', { ascending: false })
     setTurmas(data as Turma[] ?? [])
     setModalAberto(false)
     setLoading(false)
@@ -312,8 +317,11 @@ export default function TurmasClient({ turmasIniciais, cursos, professores, usua
           </div>
 
           <div style={styles.field}>
-            <label style={styles.label}>Local</label>
-            <input style={styles.input} value={form.local} onChange={e => setForm(f => ({ ...f, local: e.target.value }))} placeholder="Ex: Sala 03" />
+            <label style={styles.label} htmlFor="turma-sala">Sala</label>
+            <select id="turma-sala" style={styles.input} value={form.sala_id} onChange={e => setForm(f => ({ ...f, sala_id: e.target.value }))}>
+              <option value="">Não definida</option>
+              {salas.map(s => <option key={s.id} value={s.id}>{s.nome === 'CRJ' ? 'CRJ (Centro de Referência da Juventude)' : s.nome}</option>)}
+            </select>
           </div>
 
           {erro && <div style={styles.erro}>{erro}</div>}

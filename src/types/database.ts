@@ -1,6 +1,9 @@
 export type Perfil = 'adm' | 'coordenacao' | 'prof_efetivo' | 'prof_cnpj' | 'empresa'
 
-export type StatusAluno = 'ativo' | 'inativo' | 'concluido' | 'cancelado'
+export type StatusAluno = 'ativo' | 'inativo' | 'concluido' | 'cancelado' | 'desistente' | 'transferido'
+
+// P = presente, F = falta, J = justificada, E = empresa (prática), GR = greve, suspenso = medida disciplinar
+export type StatusFrequencia = 'presente' | 'falta' | 'justificada' | 'empresa' | 'greve' | 'suspenso'
 
 export type Turno = 'manha' | 'tarde' | 'noite'
 
@@ -70,6 +73,7 @@ export interface Database {
           data_inicio: string
           data_termino: string
           local: string | null
+          sala_id: string | null
           vagas: number | null
           created_at: string
           updated_at: string
@@ -85,6 +89,7 @@ export interface Database {
           data_inicio: string
           data_termino: string
           local?: string | null
+          sala_id?: string | null
           vagas?: number | null
         }
         Update: {
@@ -97,6 +102,7 @@ export interface Database {
           data_inicio?: string
           data_termino?: string
           local?: string | null
+          sala_id?: string | null
           vagas?: number | null
         }
       }
@@ -112,6 +118,7 @@ export interface Database {
           data_inicio_contrato: string | null
           data_termino_contrato: string | null
           status: StatusAluno
+          matricula_provisoria: boolean
           created_at: string
           updated_at: string
         }
@@ -126,6 +133,7 @@ export interface Database {
           data_inicio_contrato?: string | null
           data_termino_contrato?: string | null
           status?: StatusAluno
+          matricula_provisoria?: boolean
         }
         Update: {
           matricula?: string
@@ -137,6 +145,7 @@ export interface Database {
           data_inicio_contrato?: string | null
           data_termino_contrato?: string | null
           status?: StatusAluno
+          matricula_provisoria?: boolean
         }
       }
       frequencias: {
@@ -146,6 +155,7 @@ export interface Database {
           turma_id: string
           data: string
           presente: boolean
+          status: StatusFrequencia
           justificativa: string | null
           registrado_por: string | null
           created_at: string
@@ -155,12 +165,14 @@ export interface Database {
           aluno_id: string
           turma_id: string
           data: string
-          presente: boolean
+          presente?: boolean
+          status?: StatusFrequencia
           justificativa?: string | null
           registrado_por?: string | null
         }
         Update: {
           presente?: boolean
+          status?: StatusFrequencia
           justificativa?: string | null
         }
       }
@@ -185,6 +197,43 @@ export interface Database {
         Update: {
           descricao?: string
           data?: string
+        }
+      }
+      salas: {
+        Row: {
+          id: string
+          nome: string
+          descricao: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          nome: string
+          descricao?: string | null
+        }
+        Update: {
+          nome?: string
+          descricao?: string | null
+        }
+      }
+      justificativas_mensais: {
+        Row: {
+          id: string
+          aluno_id: string
+          turma_id: string | null
+          mes: string
+          texto: string
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          aluno_id: string
+          turma_id?: string | null
+          mes: string
+          texto: string
+        }
+        Update: {
+          texto?: string
         }
       }
       suspensoes: {
@@ -225,6 +274,7 @@ export interface Database {
       status_aluno: StatusAluno
       turno: Turno
       dia_semana: DiaSemana
+      status_frequencia: StatusFrequencia
     }
   }
 }
@@ -237,6 +287,8 @@ export type Aluno = Database['public']['Tables']['alunos']['Row']
 export type Frequencia = Database['public']['Tables']['frequencias']['Row']
 export type Advertencia = Database['public']['Tables']['advertencias']['Row']
 export type Suspensao = Database['public']['Tables']['suspensoes']['Row']
+export type Sala = Database['public']['Tables']['salas']['Row']
+export type JustificativaMensal = Database['public']['Tables']['justificativas_mensais']['Row']
 
 // Turma com joins
 export type TurmaComCurso = Turma & {

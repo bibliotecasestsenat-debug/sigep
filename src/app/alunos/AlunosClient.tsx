@@ -21,9 +21,9 @@ interface Props {
   usuario: Usuario
 }
 
-const STATUS_LABEL: Record<string, string> = { ativo: 'Ativo', inativo: 'Inativo', concluido: 'Concluído', cancelado: 'Cancelado' }
-const STATUS_COLOR: Record<string, string> = { ativo: '#16a34a', inativo: '#64748b', concluido: '#0066cc', cancelado: '#dc2626' }
-const STATUS_BG: Record<string, string> = { ativo: '#f0fdf4', inativo: '#f8fafc', concluido: '#eff6ff', cancelado: '#fef2f2' }
+const STATUS_LABEL: Record<string, string> = { ativo: 'Ativo', inativo: 'Inativo', concluido: 'Concluído', cancelado: 'Cancelado', desistente: 'Desistente', transferido: 'Transferido' }
+const STATUS_COLOR: Record<string, string> = { ativo: '#16a34a', inativo: '#64748b', concluido: '#0066cc', cancelado: '#dc2626', desistente: '#b45309', transferido: '#7c3aed' }
+const STATUS_BG: Record<string, string> = { ativo: '#f0fdf4', inativo: '#f8fafc', concluido: '#eff6ff', cancelado: '#fef2f2', desistente: '#fffbeb', transferido: '#f5f3ff' }
 const DIAS: Record<string, string> = { segunda: 'Seg', terca: 'Ter', quarta: 'Qua', quinta: 'Qui', sexta: 'Sex', sabado: 'Sáb' }
 const TURNO: Record<string, string> = { manha: 'Manhã', tarde: 'Tarde', noite: 'Noite' }
 
