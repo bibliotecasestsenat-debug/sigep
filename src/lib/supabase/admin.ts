@@ -24,13 +24,5 @@ export async function usuarioDaSessao() {
   return data
 }
 
-export function emailValido(e: string) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)
-}
-
-/** Senha: 8+ caracteres, com letra e número. Devolve o problema ou null. */
-export function problemaSenha(s: string) {
-  if (!s || s.length < 8) return 'A senha precisa ter pelo menos 8 caracteres.'
-  if (!/[A-Za-z]/.test(s) || !/\d/.test(s)) return 'A senha precisa ter letras e números.'
-  return null
-}
+// Regras compartilhadas com as telas
+export { emailValido, problemaSenha } from '@/lib/conta'

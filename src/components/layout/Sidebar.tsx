@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 import type { Usuario } from '@/types/database'
-import { IcInicio, IcTurmas, IcUsuarios, IcChamada, IcDocumento, IcLivro, IcEngrenagem, IcSair, IcPredio } from '@/components/ui/Icones'
+import { IcInicio, IcTurmas, IcUsuarios, IcChamada, IcDocumento, IcLivro, IcEngrenagem, IcSair, IcPredio, IcUsuario } from '@/components/ui/Icones'
 
 interface SidebarProps {
   usuario: Usuario
@@ -30,6 +30,8 @@ const NAV: NavItem[] = [
   { href: '/admin',      label: 'Administração', Icon: IcEngrenagem, perfis: ['adm'] },
   // Só o perfil empresa vê o próprio portal
   { href: '/empresa',    label: 'Meus aprendizes', Icon: IcPredio,   perfis: ['empresa'] },
+  // Todos: e-mail e senha com código de confirmação
+  { href: '/conta',      label: 'Minha conta',   Icon: IcUsuario },
 ]
 
 const PERFIL_LABEL: Record<string, string> = {

@@ -3,8 +3,10 @@
 import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
+import { erroAuth, limparCodigo, problemaSenha } from '@/lib/conta'
 
-type Modo = 'login' | 'recuperar'
+// recuperar: pede o código por e-mail · codigo: digita o código e a senha nova
+type Modo = 'login' | 'recuperar' | 'codigo'
 
 export default function LoginPage() {
   const [modo, setModo] = useState<Modo>('login')
@@ -14,6 +16,10 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false)
   const [erro, setErro] = useState('')
   const [sucesso, setSucesso] = useState('')
+  const [codigo, setCodigo] = useState('')
+  const [novaSenha, setNovaSenha] = useState('')
+  const [confirma, setConfirma] = useState('')
+  const [espera, setEspera] = useState(0) // segundos até poder reenviar
   const router = useRouter()
   const supabase = createClient()
 
@@ -34,24 +40,41 @@ export default function LoginPage() {
     router.refresh()
   }
 
+  // 1) Envia o código de recuperação para o e-mail
+  const enviarCodigo = async () => {
+    setLoading(true); setErro(''); setSucesso('')
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
+      redirectTo: `${window.location.origin}/auth/callback?next=/redefinir-senha`,
+    })
+    setLoading(false)
+    if (error) { setErro(erroAuth(error.message)); return false }
+    setModo('codigo'); setCodigo('')
+    setSucesso(`Enviamos um código para ${email.trim().toLowerCase()}. Ele vale por 1 hora.`)
+    setEspera(60)
+    const t = setInterval(() => setEspera(x => { if (x <= 1) { clearInterval(t); return 0 } return x - 1 }), 1000)
+    return true
+  }
+
   const handleRecuperar = async (e: React.FormEvent) => {
     e.preventDefault()
-    setLoading(true)
+    await enviarCodigo()
+  }
+
+  // 2) Confere o código e grava a senha nova
+  const handleCodigo = async (e: React.FormEvent) => {
+    e.preventDefault()
     setErro('')
-    setSucesso('')
-
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/redefinir-senha`,
-    })
-
+    const p = problemaSenha(novaSenha)
+    if (p) { setErro(p); return }
+    if (novaSenha !== confirma) { setErro('As duas senhas não são iguais.'); return }
+    setLoading(true)
+    const v = await supabase.auth.verifyOtp({ email: email.trim().toLowerCase(), token: codigo, type: 'recovery' })
+    if (v.error) { setLoading(false); setErro(erroAuth(v.error.message)); return }
+    const u = await supabase.auth.updateUser({ password: novaSenha })
     setLoading(false)
-
-    if (error) {
-      setErro('Não foi possível enviar o e-mail. Verifique o endereço informado.')
-      return
-    }
-
-    setSucesso('Link de redefinição enviado! Verifique sua caixa de entrada.')
+    if (u.error) { setErro(erroAuth(u.error.message)); return }
+    router.push('/dashboard')
+    router.refresh()
   }
 
   return (
@@ -68,13 +91,40 @@ export default function LoginPage() {
 
         {/* Título da seção */}
         <div style={s.sectionTitle}>
-          {modo === 'login' ? 'Acesso ao sistema' : 'Recuperar senha'}
+          {modo === 'login' ? 'Acesso ao sistema' : modo === 'recuperar' ? 'Recuperar senha' : 'Digite o código'}
         </div>
-        {modo !== 'login' && (
-          <div style={s.sectionSub}>Informe seu e-mail institucional para receber o link de redefinição</div>
+        {modo === 'recuperar' && (
+          <div style={s.sectionSub}>Informe o e-mail cadastrado. Vamos enviar um código de confirmação.</div>
+        )}
+        {modo === 'codigo' && (
+          <div style={s.sectionSub}>Abra o e-mail do SIGEP, copie o código e crie a senha nova.</div>
         )}
 
-        {/* Formulário */}
+        {modo === 'codigo' ? (
+          <form onSubmit={handleCodigo} style={s.form}>
+            {sucesso && <div style={s.sucesso} role="status">{sucesso}</div>}
+            <div style={s.field}>
+              <label style={s.label} htmlFor="r-codigo">CÓDIGO DE CONFIRMAÇÃO</label>
+              <input id="r-codigo" value={codigo} onChange={e => setCodigo(limparCodigo(e.target.value))} inputMode="numeric" autoComplete="one-time-code"
+                placeholder="000000" required minLength={6} style={{ ...s.input, fontSize: '22px', letterSpacing: '0.35em', textAlign: 'center', fontVariantNumeric: 'tabular-nums' }} autoFocus />
+            </div>
+            <div style={s.field}>
+              <label style={s.label} htmlFor="r-senha">NOVA SENHA</label>
+              <input id="r-senha" type={verSenha ? 'text' : 'password'} value={novaSenha} onChange={e => setNovaSenha(e.target.value)} placeholder="8+ caracteres, com letras e números" required style={s.input} autoComplete="new-password" />
+            </div>
+            <div style={s.field}>
+              <label style={s.label} htmlFor="r-conf">REPITA A NOVA SENHA</label>
+              <input id="r-conf" type={verSenha ? 'text' : 'password'} value={confirma} onChange={e => setConfirma(e.target.value)} required style={s.input} autoComplete="new-password" />
+            </div>
+            {erro && <div style={s.erro} role="alert">{erro}</div>}
+            <button type="submit" disabled={loading} style={{ ...s.btn, opacity: loading ? 0.75 : 1, cursor: loading ? 'not-allowed' : 'pointer' }}>
+              {loading ? 'Confirmando…' : 'Confirmar e entrar'}
+            </button>
+            <button type="button" style={{ ...s.link, alignSelf: 'center' }} disabled={espera > 0 || loading} onClick={enviarCodigo}>
+              {espera > 0 ? `Reenviar código em ${espera}s` : 'Não chegou? Reenviar código'}
+            </button>
+          </form>
+        ) : (
         <form onSubmit={modo === 'login' ? handleLogin : handleRecuperar} style={s.form}>
           <div style={s.field}>
             <label style={s.label}>E-MAIL</label>
@@ -123,9 +173,10 @@ export default function LoginPage() {
           >
             {loading
               ? (modo === 'login' ? 'Entrando…' : 'Enviando…')
-              : (modo === 'login' ? 'Entrar no sistema' : 'Enviar link de recuperação')}
+              : (modo === 'login' ? 'Entrar no sistema' : 'Enviar código')}
           </button>
         </form>
+        )}
 
         {/* Alternar modo */}
         <div style={s.toggle}>
