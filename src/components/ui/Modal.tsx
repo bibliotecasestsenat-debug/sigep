@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
+import { IcFechar } from '@/components/ui/Icones'
 
 interface ModalProps {
   aberto: boolean
@@ -28,7 +29,7 @@ export default function Modal({ aberto, onFechar, titulo, children, largura = '5
         {/* Header */}
         <div style={styles.header}>
           <h2 style={styles.titulo}>{titulo}</h2>
-          <button style={styles.fechar} onClick={onFechar} aria-label="Fechar">✕</button>
+          <button type="button" className="btn-icone" onClick={onFechar} aria-label="Fechar" title="Fechar"><IcFechar tamanho={18} /></button>
         </div>
 
         {/* Content */}

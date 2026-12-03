@@ -27,7 +27,7 @@ export async function POST(request: Request) {
   }
 
   const body = await request.json()
-  const { nome, email, senha, perfil, cnpj } = body as { nome: string; email: string; senha: string; perfil: Perfil; cnpj?: string }
+  const { nome, email, senha, perfil, cnpj, troca_obrigatoria } = body as { nome: string; email: string; senha: string; perfil: Perfil; cnpj?: string; troca_obrigatoria?: boolean }
 
   if (!nome || !email || !senha || !perfil) {
     return NextResponse.json({ error: 'Dados incompletos' }, { status: 400 })
@@ -47,7 +47,7 @@ export async function POST(request: Request) {
   )
 
   const { data, error } = await supabaseAdmin.auth.admin.createUser({
-    email,
+    email: email.trim().toLowerCase(),
     password: senha,
     email_confirm: true,
     user_metadata: { nome, perfil },
@@ -67,6 +67,8 @@ export async function POST(request: Request) {
       perfil,
       // Incluir CNPJ se fornecido (obrigatório para perfil empresa)
       ...(cnpj ? { cnpj: cnpj.replace(/\D/g, '') } : {}),
+      // Empresa criada pela ADM troca senha e e-mail no primeiro acesso
+      troca_obrigatoria: troca_obrigatoria ?? false,
     }, { onConflict: 'id' })
   }
 
