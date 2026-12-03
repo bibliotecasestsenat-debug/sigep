@@ -41,7 +41,7 @@ const PERFIL_LABEL: Record<string, string> = {
 // Logo SEST SENAT oficial ─────────────────────────────────────────────────
 function LogoSidebar() {
   return (
-    <img src="/logo-sest-senat-branco.png" alt="SEST SENAT" style={{ height: '36px', width: 'auto', display: 'block' }} />
+    <img src="/logo-sest-senat-branco-vertical.png" alt="SEST SENAT · CNT / SEST SENAT / ITL · Sistema Transporte" style={{ width: '176px', height: 'auto', display: 'block' }} />
   )
 }
 
@@ -65,7 +65,7 @@ export default function Sidebar({ usuario }: SidebarProps) {
       {/* Cabeçalho com logo SEST SENAT */}
       <div style={S.logoArea}>
         <LogoSidebar />
-        <div style={S.logoSub}>Sistema de Gestão · DN122</div>
+        <div style={S.logoSub}>SIGEP · Sistema de Gestão do Programa de Aprendizagem</div>
       </div>
 
       {/* Card do usuário */}
@@ -130,14 +130,14 @@ const S: Record<string, React.CSSProperties> = {
 
   },
   logoArea: {
-    padding: '22px 20px 16px',
+    padding: '24px 20px 18px',
     borderBottom: '1px solid rgba(255,255,255,0.1)',
   },
   logoSub: {
-    fontSize: '10px',
-    color: 'rgba(255,255,255,0.4)',
-    marginTop: '5px',
-    letterSpacing: '0.3px',
+    fontSize: '11px',
+    color: 'rgba(255,255,255,0.6)',
+    marginTop: '12px',
+    lineHeight: 1.4,
   },
   userCard: {
     display: 'flex',

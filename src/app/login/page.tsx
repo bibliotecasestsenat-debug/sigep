@@ -60,12 +60,9 @@ export default function LoginPage() {
 
         {/* Logo */}
         <div style={s.logoArea}>
-          <img src="/logo-sest-senat.png" alt="SEST SENAT" style={s.logoImg} />
-          <div style={s.logoDivider} />
-          <div>
-            <div style={s.logoText}>SIGEP</div>
-            <div style={s.logoSub}>Sistema de Gestão do Programa de Aprendizagem</div>
-          </div>
+          <img src="/logo-sest-senat-vertical.png" alt="SEST SENAT · CNT / SEST SENAT / ITL · Sistema Transporte" style={s.logoImg} />
+          <div style={s.logoText}>SIGEP</div>
+          <div style={s.logoSub}>Sistema de Gestão do Programa de Aprendizagem</div>
         </div>
 
         <div style={s.divider}/>
@@ -74,11 +71,9 @@ export default function LoginPage() {
         <div style={s.sectionTitle}>
           {modo === 'login' ? 'Acesso ao sistema' : 'Recuperar senha'}
         </div>
-        <div style={s.sectionSub}>
-          {modo === 'login'
-            ? 'Unidade Operacional Serra — DN122'
-            : 'Informe seu e-mail institucional para receber o link de redefinição'}
-        </div>
+        {modo !== 'login' && (
+          <div style={s.sectionSub}>Informe seu e-mail institucional para receber o link de redefinição</div>
+        )}
 
         {/* Formulário */}
         <form onSubmit={modo === 'login' ? handleLogin : handleRecuperar} style={s.form}>
@@ -180,14 +175,16 @@ const s: Record<string, React.CSSProperties> = {
   },
   logoArea: {
     display: 'flex',
+    flexDirection: 'column',
     alignItems: 'center',
-    gap: '16px',
+    textAlign: 'center',
     marginBottom: '24px',
   },
   logoImg: {
-    height: '36px',
-    width: 'auto',
-    flexShrink: 0,
+    width: '240px',
+    maxWidth: '100%',
+    height: 'auto',
+    marginBottom: '20px',
   },
   logoDivider: {
     width: '1px',
@@ -196,17 +193,17 @@ const s: Record<string, React.CSSProperties> = {
     flexShrink: 0,
   },
   logoText: {
-    fontSize: '26px',
+    fontSize: '24px',
     fontWeight: '800',
     color: '#002969',
     letterSpacing: '-0.5px',
     lineHeight: 1,
   },
   logoSub: {
-    fontSize: '11px',
+    fontSize: '13px',
     color: '#64748b',
-    marginTop: '3px',
-    lineHeight: 1.3,
+    marginTop: '6px',
+    lineHeight: 1.4,
   },
   divider: {
     height: '1px',

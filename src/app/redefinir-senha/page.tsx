@@ -46,12 +46,9 @@ export default function RedefinirSenhaPage() {
     <div style={s.page}>
       <div style={s.card}>
         <div style={s.logoArea}>
-          <img src="/logo-sest-senat.png" alt="SEST SENAT" style={s.logoImg} />
-          <div style={s.logoDivider} />
-          <div>
-            <div style={s.logoText}>SIGEP</div>
-            <div style={s.logoSub}>Sistema de Gestão do Programa de Aprendizagem</div>
-          </div>
+          <img src="/logo-sest-senat-vertical.png" alt="SEST SENAT · CNT / SEST SENAT / ITL · Sistema Transporte" style={s.logoImg} />
+          <div style={s.logoText}>SIGEP</div>
+          <div style={s.logoSub}>Sistema de Gestão do Programa de Aprendizagem</div>
         </div>
 
         <div style={s.divider}/>
@@ -127,11 +124,11 @@ const s: Record<string, React.CSSProperties> = {
     maxWidth: '460px',
     boxShadow: '0 32px 80px rgba(0,0,0,0.35)',
   },
-  logoArea: { display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '24px' },
-  logoImg: { height: '36px', width: 'auto', flexShrink: 0 },
+  logoArea: { display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', marginBottom: '24px' },
+  logoImg: { width: '240px', maxWidth: '100%', height: 'auto', marginBottom: '20px' },
   logoDivider: { width: '1px', height: '36px', background: '#dde3ea', flexShrink: 0 },
   logoText: { fontSize: '26px', fontWeight: '800', color: '#002969', letterSpacing: '-0.5px', lineHeight: 1 },
-  logoSub: { fontSize: '11px', color: '#64748b', marginTop: '3px', lineHeight: 1.3 },
+  logoSub: { fontSize: '13px', color: '#64748b', marginTop: '6px', lineHeight: 1.4 },
   divider: { height: '1px', background: '#e8ecf0', marginBottom: '24px' },
   sectionTitle: { fontSize: '20px', fontWeight: '700', color: '#0f172a', marginBottom: '4px' },
   sectionSub: { fontSize: '13px', color: '#64748b', marginBottom: '28px' },
