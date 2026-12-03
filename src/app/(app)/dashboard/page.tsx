@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { exigirSessao, EQUIPE } from '@/lib/sessao'
-import { IcTurmas, IcUsuarios, IcLivro, IcDocumento, IcChamada, IcRelogio, IconeCurso } from '@/components/ui/Icones'
+import { IcTurmas, IcUsuarios, IcLivro, IcDocumento, IcChamada, IconeCurso } from '@/components/ui/Icones'
 import { agoraSP } from '@/lib/turmas'
 
 export default async function DashboardPage() {
@@ -48,12 +48,7 @@ export default async function DashboardPage() {
             <h1 style={s.heroTitle}>Painel de Controle</h1>
             <p style={s.heroDate}>{hoje}</p>
           </div>
-          <div style={s.heroBadge}>
-            <span style={s.heroBadgeIcon}>
-              <IcRelogio tamanho={16} />
-            </span>
-            <span>Unidade Serra · DN122</span>
-          </div>
+
         </div>
       </div>
 
@@ -164,22 +159,6 @@ export default async function DashboardPage() {
               </div>
             </div>
 
-            <div style={{ ...s.card, background: 'linear-gradient(135deg, #002969 0%, #0040a0 100%)', color: '#fff' }}>
-              <div style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.08em', opacity: 0.6, marginBottom: '8px' }}>
-                SISTEMA
-              </div>
-              <div style={{ fontSize: '15px', fontWeight: 700, marginBottom: '4px' }}>SIGEP v2.0</div>
-              <div style={{ fontSize: '12px', opacity: 0.7, marginBottom: '16px', lineHeight: 1.5 }}>
-                Sistema de Gestão do Programa de Aprendizagem Profissional
-              </div>
-              <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-                {['CNT', 'SEST SENAT', 'ITL'].map(tag => (
-                  <span key={tag} style={{ background: 'rgba(255,255,255,0.15)', borderRadius: '20px', padding: '3px 10px', fontSize: '11px', fontWeight: 600 }}>
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            </div>
           </div>
         </div>
       </div>
