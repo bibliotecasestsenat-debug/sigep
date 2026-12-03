@@ -86,3 +86,44 @@ END $$;
 DROP TRIGGER IF EXISTS trg_validar_chamada ON frequencias;
 CREATE TRIGGER trg_validar_chamada BEFORE INSERT OR UPDATE ON frequencias
   FOR EACH ROW EXECUTE FUNCTION validar_chamada();
+
+-- 4) Correção: a política de turmas consultava alunos e a de alunos consultava
+--    turmas (recursão infinita). As listas da empresa passam por funções
+--    SECURITY DEFINER, que não reaplicam as políticas.
+CREATE OR REPLACE FUNCTION alunos_da_empresa() RETURNS SETOF uuid
+  LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
+  SELECT id FROM alunos WHERE meu_cnpj() <> '' AND so_digitos(cnpj_contratante) = meu_cnpj()
+$$;
+CREATE OR REPLACE FUNCTION turmas_da_empresa() RETURNS SETOF uuid
+  LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
+  SELECT DISTINCT turma_id FROM alunos WHERE meu_cnpj() <> '' AND so_digitos(cnpj_contratante) = meu_cnpj()
+$$;
+DROP POLICY IF EXISTS "empresa_ve_turmas_seus_alunos" ON turmas;
+CREATE POLICY "empresa_ve_turmas_seus_alunos" ON turmas FOR SELECT USING (id IN (SELECT turmas_da_empresa()));
+DROP POLICY IF EXISTS "empresa_ve_frequencias_seus_alunos" ON frequencias;
+CREATE POLICY "empresa_ve_frequencias_seus_alunos" ON frequencias FOR SELECT USING (aluno_id IN (SELECT alunos_da_empresa()));
+DROP POLICY IF EXISTS "empresa_ve_advertencias_seus_alunos" ON advertencias;
+CREATE POLICY "empresa_ve_advertencias_seus_alunos" ON advertencias FOR SELECT USING (aluno_id IN (SELECT alunos_da_empresa()));
+DROP POLICY IF EXISTS "empresa_ve_suspensoes_seus_alunos" ON suspensoes;
+CREATE POLICY "empresa_ve_suspensoes_seus_alunos" ON suspensoes FOR SELECT USING (aluno_id IN (SELECT alunos_da_empresa()));
+DROP POLICY IF EXISTS "empresa_ver_justif_mensais" ON justificativas_mensais;
+CREATE POLICY "empresa_ver_justif_mensais" ON justificativas_mensais FOR SELECT USING (aluno_id IN (SELECT alunos_da_empresa()));
+
+-- 5) Correção: o gatilho que cria o usuário em public.usuarios usava o tipo
+--    "perfil" sem schema; rodando pelo serviço de autenticação, o tipo não era
+--    encontrado ("Database error creating new user").
+CREATE OR REPLACE FUNCTION public.handle_new_user()
+ RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public
+AS $function$
+BEGIN
+  INSERT INTO public.usuarios (id, nome, email, perfil)
+  VALUES (
+    NEW.id,
+    COALESCE(NEW.raw_user_meta_data->>'nome', split_part(NEW.email, '@', 1)),
+    NEW.email,
+    COALESCE((NEW.raw_user_meta_data->>'perfil')::public.perfil, 'prof_cnpj'::public.perfil)
+  )
+  ON CONFLICT (id) DO NOTHING;
+  RETURN NEW;
+END;
+$function$;
