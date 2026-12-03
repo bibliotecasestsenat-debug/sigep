@@ -65,7 +65,7 @@ export default function Sidebar({ usuario }: SidebarProps) {
       {/* Cabeçalho com logo SEST SENAT */}
       <div style={S.logoArea}>
         <LogoSidebar />
-        <div style={S.logoSub}>SIGEP · Sistema de Gestão do Programa de Aprendizagem</div>
+        <div style={S.logoSub}>Sistema de Gestão do Programa de Aprendizagem</div>
       </div>
 
       {/* Card do usuário */}

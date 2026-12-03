@@ -47,7 +47,6 @@ export default function RedefinirSenhaPage() {
       <div style={s.card}>
         <div style={s.logoArea}>
           <img src="/logo-sest-senat-vertical.png" alt="SEST SENAT · CNT / SEST SENAT / ITL · Sistema Transporte" style={s.logoImg} />
-          <div style={s.logoText}>SIGEP</div>
           <div style={s.logoSub}>Sistema de Gestão do Programa de Aprendizagem</div>
         </div>
 
