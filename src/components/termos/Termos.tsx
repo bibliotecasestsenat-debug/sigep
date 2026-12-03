@@ -147,24 +147,39 @@ function esperarImagens(doc: Document) {
   return Promise.all(Array.from(doc.images).map(img => img.complete ? Promise.resolve() : new Promise<void>(r => { img.onload = () => r(); img.onerror = () => r() })))
 }
 
-/** Imprime só a folha (A4, sem margens do navegador), por um quadro oculto. */
+/**
+ * Imprime só a folha, em A4 inteiro e sem margens.
+ * Usa a própria janela: põe a folha num bloco no fim da página e, na impressão,
+ * esconde todo o resto (num quadro oculto o Chrome reduzia a folha pela metade).
+ */
 export async function imprimirFolha(el: HTMLElement | null, titulo = 'Documento') {
   if (!el) return
-  const iframe = document.createElement('iframe')
-  iframe.setAttribute('aria-hidden', 'true')
-  Object.assign(iframe.style, { position: 'fixed', right: '0', bottom: '0', width: '0', height: '0', border: '0' })
-  document.body.appendChild(iframe)
-  const doc = iframe.contentDocument!
-  doc.open()
-  doc.write(`<!doctype html><html><head><meta charset="utf-8"><base href="${location.origin}/"><title>${titulo}</title>
-<style>@page{size:A4;margin:0}html,body{margin:0;padding:0;background:#fff}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.folha-a4{page-break-after:always;break-after:page}</style>
-</head><body>${el.outerHTML}</body></html>`)
-  doc.close()
-  await esperarImagens(doc)
-  await (doc as Document & { fonts?: { ready: Promise<unknown> } }).fonts?.ready
-  iframe.contentWindow!.focus()
-  iframe.contentWindow!.print()
-  setTimeout(() => iframe.remove(), 60000)
+  document.getElementById('area-impressao')?.remove()
+  document.getElementById('estilo-impressao')?.remove()
+  const area = document.createElement('div')
+  area.id = 'area-impressao'
+  area.innerHTML = el.outerHTML
+  const estilo = document.createElement('style')
+  estilo.id = 'estilo-impressao'
+  estilo.textContent = `
+#area-impressao{display:none}
+@media print{
+  @page{size:A4 portrait;margin:0}
+  html,body{margin:0!important;padding:0!important;background:#fff!important;width:210mm!important;min-width:0!important;height:auto!important;overflow:visible!important}
+  body>*:not(#area-impressao){display:none!important}
+  #area-impressao{display:block!important;position:static!important;margin:0!important;padding:0!important;width:210mm}
+  #area-impressao .folha-a4{width:210mm!important;height:296.5mm!important;margin:0!important;transform:none!important;break-after:avoid;page-break-after:avoid}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}`
+  document.head.appendChild(estilo)
+  document.body.appendChild(area)
+  await esperarImagens(document)
+  await (document as Document & { fonts?: { ready: Promise<unknown> } }).fonts?.ready
+  const tituloAntes = document.title
+  document.title = titulo.replace(/\.$/, '') || tituloAntes // nome sugerido ao salvar como PDF
+  const limpar = () => { area.remove(); estilo.remove(); document.title = tituloAntes; window.removeEventListener('afterprint', limpar) }
+  window.addEventListener('afterprint', limpar)
+  window.print()
 }
 
 /** Gera o PDF da folha (A4) e baixa. */
