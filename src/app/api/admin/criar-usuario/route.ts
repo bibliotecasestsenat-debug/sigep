@@ -50,7 +50,9 @@ export async function POST(request: Request) {
     email: email.trim().toLowerCase(),
     password: senha,
     email_confirm: true,
-    user_metadata: { nome, perfil },
+    user_metadata: { nome },
+    // Perfil só pelo servidor: o gatilho handle_new_user lê app_metadata
+    app_metadata: { perfil },
   })
 
   if (error) {

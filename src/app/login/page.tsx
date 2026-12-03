@@ -106,7 +106,7 @@ export default function LoginPage() {
             <div style={s.field}>
               <label style={s.label} htmlFor="r-codigo">CÓDIGO DE CONFIRMAÇÃO</label>
               <input id="r-codigo" value={codigo} onChange={e => setCodigo(limparCodigo(e.target.value))} inputMode="numeric" autoComplete="one-time-code"
-                placeholder="000000" required minLength={6} style={{ ...s.input, fontSize: '22px', letterSpacing: '0.35em', textAlign: 'center', fontVariantNumeric: 'tabular-nums' }} autoFocus />
+                placeholder="00000000" required minLength={6} style={{ ...s.input, fontSize: '22px', letterSpacing: '0.35em', textAlign: 'center', fontVariantNumeric: 'tabular-nums' }} autoFocus />
             </div>
             <div style={s.field}>
               <label style={s.label} htmlFor="r-senha">NOVA SENHA</label>

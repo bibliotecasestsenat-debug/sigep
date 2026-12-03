@@ -103,7 +103,7 @@ export default function PrimeiroAcessoClient({ nome, perfil }: { nome: string; p
               <label style={ui.rotulo} htmlFor="pa-codigo">Código de confirmação</label>
               <input id="pa-codigo" inputMode="numeric" autoComplete="one-time-code" required minLength={6} autoFocus
                 style={{ ...ui.campo, fontSize: '22px', letterSpacing: '0.35em', textAlign: 'center' }}
-                value={codigo} onChange={e => setCodigo(limparCodigo(e.target.value))} placeholder="000000" />
+                value={codigo} onChange={e => setCodigo(limparCodigo(e.target.value))} placeholder="00000000" />
             </div>
             {erro && <div style={ui.erro} role="alert">{erro}</div>}
             <button type="submit" style={{ ...ui.btnPrimario, justifyContent: 'center', padding: '11px', opacity: salvando ? 0.6 : 1 }} disabled={salvando}>

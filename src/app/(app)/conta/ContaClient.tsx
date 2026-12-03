@@ -112,7 +112,7 @@ export default function ContaClient({ nome, perfil, email: emailInicial }: { nom
           <form onSubmit={confirmarEmail} style={st.form}>
             <div>
               <label style={ui.rotulo} htmlFor="c-cod-email">Código recebido em {novoEmail.trim().toLowerCase()}</label>
-              <input id="c-cod-email" inputMode="numeric" autoComplete="one-time-code" style={campoCodigo} value={codEmail} onChange={e => setCodEmail(limparCodigo(e.target.value))} required minLength={6} placeholder="000000" autoFocus />
+              <input id="c-cod-email" inputMode="numeric" autoComplete="one-time-code" style={campoCodigo} value={codEmail} onChange={e => setCodEmail(limparCodigo(e.target.value))} required minLength={6} placeholder="00000000" autoFocus />
             </div>
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
               <button type="submit" style={{ ...ui.btnPrimario, opacity: ocEmail ? 0.6 : 1 }} disabled={ocEmail}>{ocEmail ? 'Confirmando…' : 'Confirmar e-mail novo'}</button>
@@ -144,7 +144,7 @@ export default function ContaClient({ nome, perfil, email: emailInicial }: { nom
           <form onSubmit={confirmarSenha} style={st.form}>
             <div>
               <label style={ui.rotulo} htmlFor="c-cod-senha">Código recebido em {email}</label>
-              <input id="c-cod-senha" inputMode="numeric" autoComplete="one-time-code" style={campoCodigo} value={codSenha} onChange={e => setCodSenha(limparCodigo(e.target.value))} required minLength={6} placeholder="000000" autoFocus />
+              <input id="c-cod-senha" inputMode="numeric" autoComplete="one-time-code" style={campoCodigo} value={codSenha} onChange={e => setCodSenha(limparCodigo(e.target.value))} required minLength={6} placeholder="00000000" autoFocus />
             </div>
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
               <button type="submit" style={{ ...ui.btnPrimario, opacity: ocSenha ? 0.6 : 1 }} disabled={ocSenha}>{ocSenha ? 'Salvando…' : 'Salvar senha nova'}</button>
