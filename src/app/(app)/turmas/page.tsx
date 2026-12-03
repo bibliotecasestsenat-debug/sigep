@@ -9,9 +9,15 @@ export default async function TurmasPage() {
     supabase.from('cursos').select('id, nome').order('nome'),
     supabase.from('usuarios').select('id, nome, perfil').in('perfil', ['prof_efetivo', 'prof_cnpj']).order('nome'),
     supabase.from('salas').select('id, nome').order('nome'),
-    supabase.from('alunos').select('turma_id').eq('status', 'ativo').limit(5000),
+    supabase.from('alunos').select('turma_id, status').limit(5000),
   ])
-  const comAtivos = [...new Set((ativosRes.data ?? []).map(a => a.turma_id))]
+  // Alunos por turma: ativos e total
+  const contagem: Record<string, { ativos: number; total: number }> = {}
+  ;(ativosRes.data ?? []).forEach(a => {
+    const c = (contagem[a.turma_id] ??= { ativos: 0, total: 0 })
+    c.total++
+    if (a.status === 'ativo') c.ativos++
+  })
 
   return (
     <TurmasClient
@@ -19,7 +25,7 @@ export default async function TurmasPage() {
       cursos={cursosRes.data ?? []}
       professores={professoresRes.data ?? []}
       salas={salasRes.data ?? []}
-      turmasComAtivos={comAtivos}
+      contagem={contagem}
       usuario={usuario}
     />
   )

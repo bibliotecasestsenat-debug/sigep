@@ -12,13 +12,15 @@ export default async function FrequenciaPage({ searchParams }: { searchParams: P
     supabase.from('salas').select('id, nome').order('nome'),
     supabase.from('alunos').select('turma_id').eq('status', 'ativo').limit(5000),
   ])
-  const comAtivos = [...new Set((ativosRes.data ?? []).map(a => a.turma_id))]
+  // Alunos ativos por turma
+  const ativosPorTurma: Record<string, number> = {}
+  ;(ativosRes.data ?? []).forEach(a => { ativosPorTurma[a.turma_id] = (ativosPorTurma[a.turma_id] ?? 0) + 1 })
 
   return (
     <FrequenciaClient
       turmas={(turmasRes.data ?? []) as never}
       salas={salasRes.data ?? []}
-      turmasComAtivos={comAtivos}
+      ativosPorTurma={ativosPorTurma}
       inicial={{ turma: sp.turma ?? null, data: /^\d{4}-\d{2}-\d{2}$/.test(sp.data ?? '') ? sp.data! : null }}
       usuario={usuario}
     />

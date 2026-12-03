@@ -22,7 +22,7 @@ type FreqBanco = { aluno_id: string; status: StatusFrequencia; justificativa?: s
 
 interface Props {
   turmas: Turma[]; salas: Sala[]; usuario: Usuario
-  turmasComAtivos: string[]
+  ativosPorTurma: Record<string, number>
   inicial: { turma: string | null; data: string | null }
 }
 
@@ -45,20 +45,18 @@ function montarRegistros(alunos: Aluno[], freqs: FreqBanco[] | null): Record<str
   return map
 }
 
-export default function FrequenciaClient({ turmas, salas, usuario, turmasComAtivos, inicial }: Props) {
+export default function FrequenciaClient({ turmas, salas, usuario, ativosPorTurma, inicial }: Props) {
   const supabase = createClient()
   const gestao = usuario.perfil === 'adm' || usuario.perfil === 'coordenacao'
 
-  // Turmas que podem receber chamada.
-  // Professor: só turmas em andamento com aluno ativo (a turma encerrada sai da lista dele).
-  // ADM/coordenação: também as encerradas nos últimos 60 dias, para correções.
+  // Filtros mostram só turmas em andamento com pelo menos um aluno ativo
+  // (a turma encerra junto com os alunos). ADM/coordenação ainda abrem uma turma
+  // encerrada pelo código SIGOP, para correções.
   const hoje = agoraSP().data
-  const ativas = useMemo(() => new Set(turmasComAtivos), [turmasComAtivos])
+  const nAtivos = (id: string) => ativosPorTurma[id] ?? 0
   const disponiveis = useMemo(
-    () => turmas.filter(t => t.data_inicio <= hoje && (gestao
-      ? t.data_termino >= somarDias(hoje, -60)
-      : t.data_termino >= hoje && ativas.has(t.id))),
-    [turmas, hoje, gestao, ativas],
+    () => turmas.filter(t => t.data_inicio <= hoje && t.data_termino >= hoje && (ativosPorTurma[t.id] ?? 0) > 0),
+    [turmas, hoje, ativosPorTurma],
   )
   const padroes = useMemo(() => padroesDeDias(disponiveis), [disponiveis])
   const salasUsadas = useMemo(() => salas.filter(s => disponiveis.some(t => t.sala_id === s.id)), [salas, disponiveis])
@@ -91,8 +89,12 @@ export default function FrequenciaClient({ turmas, salas, usuario, turmasComAtiv
     e?.preventDefault()
     const c = codigo.trim().toUpperCase()
     if (!c) return
-    const t = turmas.find(x => x.codigo_sigop.toUpperCase() === c || x.nome.toUpperCase() === c)
+    const t = turmas.find(x => x.codigo_sigop.toUpperCase() === c)
+      ?? disponiveis.find(x => x.nome.toUpperCase() === c)
     if (!t) { setErroBusca(`Nenhuma turma com o código ${c}.`); return }
+    if (!gestao && !disponiveis.some(x => x.id === t.id)) {
+      setErroBusca(`A turma ${t.nome} (${t.codigo_sigop}) está encerrada: não tem aluno ativo ou já passou do término. Só a coordenação corrige chamadas dela.`); return
+    }
     setErroBusca(''); escolherTurmas([t])
   }
 
@@ -138,7 +140,12 @@ export default function FrequenciaClient({ turmas, salas, usuario, turmasComAtiv
     ;(async () => {
       const ids = selecionadas.map(t => t.id)
       const [{ data: als }, { data: freqs }] = await Promise.all([
-        supabase.from('alunos').select('id, nome, matricula, turma_id').in('turma_id', ids).eq('status', 'ativo').order('nome'),
+        // Turma em andamento: alunos ativos. Turma encerrada (correção pela coordenação):
+        // os alunos cujo contrato cobria a data escolhida.
+        selecionadas.every(t => nAtivos(t.id) === 0)
+          ? supabase.from('alunos').select('id, nome, matricula, turma_id').in('turma_id', ids)
+              .lte('data_inicio_contrato', data).gte('data_termino_contrato', data).order('nome')
+          : supabase.from('alunos').select('id, nome, matricula, turma_id').in('turma_id', ids).eq('status', 'ativo').order('nome'),
         supabase.from('frequencias').select('aluno_id, status, justificativa').in('turma_id', ids).eq('data', data),
       ])
       if (minha !== consulta.current) return
@@ -213,6 +220,9 @@ export default function FrequenciaClient({ turmas, salas, usuario, turmasComAtiv
                     {t.curso?.nome ?? 'Curso não informado'} · {TURNO_LABEL[t.turno]} · {rotuloDias(t.dias_semana)} · {t.sala?.nome ?? 'sem sala'}
                   </div>
                 </div>
+                <span style={{ ...st.contador, color: nAtivos(t.id) ? '#334155' : '#b45309' }}>
+                  {nAtivos(t.id) ? `${nAtivos(t.id)} aluno${nAtivos(t.id) !== 1 ? 's' : ''} ativo${nAtivos(t.id) !== 1 ? 's' : ''}` : 'Turma encerrada · nenhum aluno ativo'}
+                </span>
               </div>
             ))}
           </div>
@@ -272,6 +282,7 @@ export default function FrequenciaClient({ turmas, salas, usuario, turmasComAtiv
                         <span style={{ fontWeight: 600, color: '#0f172a' }}>{t.nome}</span>
                         <code style={ui.codigo}>{t.codigo_sigop}</code>
                         <span style={{ fontSize: '13px', color: '#475569' }}>{t.curso?.nome ?? '—'}</span>
+                        <span style={st.contador}>{nAtivos(t.id)} aluno{nAtivos(t.id) !== 1 ? 's' : ''} ativo{nAtivos(t.id) !== 1 ? 's' : ''}</span>
                       </label>
                     )
                   })}
@@ -443,6 +454,7 @@ const st: Record<string, React.CSSProperties> = {
   separador: { display: 'flex', alignItems: 'center', gap: '10px', margin: '20px 0 16px', fontSize: '12px', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.5px' },
   dica: { marginTop: '16px', fontSize: '13px', color: '#64748b' },
   opcaoTurma: { display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 12px', border: '1px solid', borderRadius: '8px', cursor: 'pointer', flexWrap: 'wrap' },
+  contador: { marginLeft: 'auto', fontSize: '13px', fontWeight: 600, color: '#334155', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' },
   turmaEscolhida: { display: 'flex', alignItems: 'center', gap: '12px', padding: '12px 14px', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '8px', marginBottom: '6px' },
   legenda: { display: 'flex', flexWrap: 'wrap', gap: '8px 18px', padding: '10px 20px', borderTop: '1px solid #f1f5f9', borderBottom: '1px solid #e2e8f0', background: '#f8fafc', fontSize: '12px', color: '#475569' },
   sigla: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minWidth: '22px', height: '20px', padding: '0 4px', borderRadius: '4px', fontSize: '11px', fontWeight: 700 },

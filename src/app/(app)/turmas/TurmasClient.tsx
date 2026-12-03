@@ -32,7 +32,7 @@ interface Props {
   cursos: Curso[]
   professores: Professor[]
   salas: Sala[]
-  turmasComAtivos: string[]
+  contagem: Record<string, { ativos: number; total: number }>
   usuario: Usuario
 }
 
@@ -49,7 +49,7 @@ const PERFIL_LABEL: Record<string, string> = {
   prof_efetivo: 'Efetivo', prof_cnpj: 'CNPJ'
 }
 
-export default function TurmasClient({ turmasIniciais, cursos, professores, salas, turmasComAtivos, usuario }: Props) {
+export default function TurmasClient({ turmasIniciais, cursos, professores, salas, contagem, usuario }: Props) {
   const [turmas, setTurmas] = useState(turmasIniciais)
   const [modalAberto, setModalAberto] = useState(false)
   const [editando, setEditando] = useState<Turma | null>(null)
@@ -163,7 +163,7 @@ export default function TurmasClient({ turmasIniciais, cursos, professores, sala
   const padroes = useMemo(() => padroesDeDias(turmas), [turmas])
   // Em andamento = dentro do período e com pelo menos um aluno ativo.
   // A turma encerra junto com os alunos: sai da lista "em andamento", mas fica em "Encerradas".
-  const ativas = useMemo(() => new Set(turmasComAtivos), [turmasComAtivos])
+  const ativas = useMemo(() => new Set(Object.keys(contagem).filter(k => contagem[k].ativos > 0)), [contagem])
   const andamento = (t: Turma) => emAndamento(t) && ativas.has(t.id)
   const nAndamento = useMemo(() => turmas.filter(andamento).length, [turmas, ativas])
   const algumFiltro = !!(busca.trim() || fProfessor || fTurno || fDias || fCurso || fSala) || verTodas
@@ -284,12 +284,13 @@ export default function TurmasClient({ turmasIniciais, cursos, professores, sala
                   <th style={ui.th}>Turno e dias</th>
                   <th style={ui.th}>Sala</th>
                   <th style={ui.th}>Período</th>
+                  <th style={{ ...ui.th, textAlign: 'right' }}>Alunos</th>
                   {podeGerenciar && <th style={{ ...ui.th, textAlign: 'right' }}><span className="sr-only">Ações</span></th>}
                 </tr>
               </thead>
               <tbody>
                 {turmasFiltradas.length === 0 ? (
-                  <tr><td colSpan={8} style={ui.vazio}>Nenhuma turma com esses filtros.</td></tr>
+                  <tr><td colSpan={9} style={ui.vazio}>Nenhuma turma com esses filtros.</td></tr>
                 ) : turmasFiltradas.map(t => (
                   <tr key={t.id} className="linha-tabela">
                     <td style={ui.td}><code style={ui.codigo}>{t.codigo_sigop}</code></td>
@@ -304,6 +305,10 @@ export default function TurmasClient({ turmasIniciais, cursos, professores, sala
                     <td style={ui.td}>{TURNO_LABEL[t.turno] ?? t.turno} · {rotuloDias(t.dias_semana)}</td>
                     <td style={ui.td}>{t.sala?.nome ?? <span style={{ color: '#94a3b8' }}>—</span>}</td>
                     <td style={{ ...ui.td, whiteSpace: 'nowrap' }}>{fmtData(t.data_inicio)} a {fmtData(t.data_termino)}</td>
+                    <td style={{ ...ui.td, textAlign: 'right', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
+                      <strong style={{ color: (contagem[t.id]?.ativos ?? 0) ? '#0f172a' : '#94a3b8' }}>{contagem[t.id]?.ativos ?? 0} ativos</strong>
+                      <div style={{ fontSize: '12px', color: '#64748b' }}>de {contagem[t.id]?.total ?? 0}</div>
+                    </td>
                     {podeGerenciar && (
                       <td style={{ ...ui.td, textAlign: 'right', whiteSpace: 'nowrap' }}>
                         <BotaoIcone rotulo={`Editar turma ${t.nome}`} onClick={() => abrirEditar(t)}><IcEditar tamanho={16} /></BotaoIcone>
