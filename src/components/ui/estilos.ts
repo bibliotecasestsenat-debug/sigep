@@ -5,7 +5,8 @@ import type { CSSProperties } from 'react'
 export const AZUL = '#002969'
 
 export const ui: Record<string, CSSProperties> = {
-  pagina: { padding: '32px 32px 48px' },
+  // Conteúdo centralizado com largura máxima; o fundo da página ocupa a tela toda
+  pagina: { padding: '32px 32px 48px', width: '100%', maxWidth: '1320px', margin: '0 auto' },
   cabecalho: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: '16px', flexWrap: 'wrap', marginBottom: '20px' },
   titulo: { fontSize: '22px', fontWeight: 700, color: '#0f172a', letterSpacing: '-0.2px' },
   subtitulo: { fontSize: '13px', color: '#64748b', marginTop: '4px' },

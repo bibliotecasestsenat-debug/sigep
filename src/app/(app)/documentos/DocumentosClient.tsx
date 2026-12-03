@@ -747,7 +747,7 @@ function SuspensaoDoc({ data: pd }: { data: PreviewPayload }) {
 // Estilos da interface (não do documento)
 // ─────────────────────────────────────────────
 const S: Record<string, React.CSSProperties> = {
-  page:       { padding: '32px' },
+  page:       { padding: '32px', maxWidth: '1320px', margin: '0 auto', width: '100%' },
   header:     { marginBottom: '24px' },
   heading:    { fontSize: '22px', fontWeight: '700', color: '#1e293b', margin: 0 },
   sub:        { fontSize: '13px', color: '#94a3b8', marginTop: '2px' },

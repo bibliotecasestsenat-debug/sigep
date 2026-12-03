@@ -426,7 +426,7 @@ export default function EmpresaClient({ usuario, alunos, frequencias, advertenci
 }
 
 const S: Record<string, React.CSSProperties> = {
-  page: { padding: '32px', maxWidth: '1200px', margin: '0 auto' },
+  page: { padding: '32px', maxWidth: '1320px', margin: '0 auto', width: '100%' },
   header: { marginBottom: '24px' },
   iconEmpresa: {
     width: '40px', height: '40px', borderRadius: '10px', background: BRAND,

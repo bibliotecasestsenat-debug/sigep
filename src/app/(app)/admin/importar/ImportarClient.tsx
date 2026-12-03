@@ -225,7 +225,7 @@ export default function ImportarClient({ usuarioId }: { usuarioId: string }) {
 }
 
 const styles: Record<string, React.CSSProperties> = {
-  page: { padding: '32px', maxWidth: '880px' },
+  page: { padding: '32px', maxWidth: '944px', margin: '0 auto', width: '100%' },
   header: { marginBottom: '24px' },
   voltar: { fontSize: '13px', color: '#002969', textDecoration: 'none' },
   heading: { fontSize: '22px', fontWeight: 700, color: '#002969', margin: '8px 0 4px' },

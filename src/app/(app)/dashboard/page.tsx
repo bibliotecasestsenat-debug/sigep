@@ -237,10 +237,12 @@ const s: Record<string, React.CSSProperties> = {
   },
   hero: {
     background: 'linear-gradient(135deg, #001a44 0%, #002969 60%, #003580 100%)',
-    padding: '32px 36px 56px',
+    padding: '32px 32px 56px',
     position: 'relative',
   },
   heroInner: {
+    maxWidth: '1256px',
+    margin: '0 auto',
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
@@ -285,6 +287,8 @@ const s: Record<string, React.CSSProperties> = {
     flex: 1,
     padding: '0 32px 40px',
     width: '100%',
+    maxWidth: '1320px',
+    margin: '0 auto',
   },
   statsGrid: {
     display: 'grid',
