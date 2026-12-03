@@ -9,7 +9,16 @@ export default async function TurmasPage() {
     supabase.from('cursos').select('id, nome').order('nome'),
     supabase.from('usuarios').select('id, nome, perfil').in('perfil', ['prof_efetivo', 'prof_cnpj']).order('nome'),
     supabase.from('salas').select('id, nome').order('nome'),
-    supabase.from('alunos').select('turma_id, status').limit(5000),
+    // A API devolve no máximo 1.000 linhas por consulta: busca em páginas
+    (async () => {
+      const todos: { turma_id: string; status: string }[] = []
+      for (let de = 0; de < 20000; de += 1000) {
+        const { data } = await supabase.from('alunos').select('turma_id, status').order('id').range(de, de + 999)
+        todos.push(...((data ?? []) as { turma_id: string; status: string }[]))
+        if (!data || data.length < 1000) break
+      }
+      return { data: todos }
+    })(),
   ])
   // Alunos por turma: ativos e total
   const contagem: Record<string, { ativos: number; total: number }> = {}
