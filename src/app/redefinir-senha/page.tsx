@@ -55,8 +55,7 @@ export default function RedefinirSenhaPage() {
 
         {sucesso ? (
           <div style={{ textAlign: 'center', padding: '20px 0' }}>
-            <div style={{ fontSize: '40px', marginBottom: '16px' }}>✓</div>
-            <div style={{ fontSize: '18px', fontWeight: '700', color: '#15803d', marginBottom: '8px' }}>Senha redefinida com sucesso!</div>
+                        <div style={{ fontSize: '18px', fontWeight: '700', color: '#15803d', marginBottom: '8px' }}>Senha redefinida com sucesso!</div>
             <div style={{ fontSize: '13px', color: '#64748b' }}>Redirecionando para o login…</div>
           </div>
         ) : (
@@ -89,14 +88,14 @@ export default function RedefinirSenhaPage() {
                 />
               </div>
 
-              {erro && <div style={s.erro}>⚠ {erro}</div>}
+              {erro && <div style={s.erro} role="alert">{erro}</div>}
 
               <button
                 type="submit"
                 disabled={loading}
                 style={{ ...s.btn, opacity: loading ? 0.75 : 1, cursor: loading ? 'not-allowed' : 'pointer' }}
               >
-                {loading ? 'Salvando…' : '→ Salvar nova senha'}
+                {loading ? 'Salvando…' : 'Salvar nova senha'}
               </button>
             </form>
           </>

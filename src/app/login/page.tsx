@@ -114,8 +114,8 @@ export default function LoginPage() {
             </div>
           )}
 
-          {erro && <div style={s.erro}>⚠ {erro}</div>}
-          {sucesso && <div style={s.sucesso}>✓ {sucesso}</div>}
+          {erro && <div style={s.erro} role="alert">{erro}</div>}
+          {sucesso && <div style={s.sucesso} role="status">{sucesso}</div>}
 
           <button
             type="submit"
@@ -124,7 +124,7 @@ export default function LoginPage() {
           >
             {loading
               ? (modo === 'login' ? 'Entrando…' : 'Enviando…')
-              : (modo === 'login' ? '→ Entrar no Sistema' : '→ Enviar link de recuperação')}
+              : (modo === 'login' ? 'Entrar no sistema' : 'Enviar link de recuperação')}
           </button>
         </form>
 
@@ -145,11 +145,7 @@ export default function LoginPage() {
         </div>
 
         {/* Rodapé */}
-        <div style={s.footer}>
-          <span style={s.footerText}>CNT / SEST SENAT / ITL</span>
-          <span style={s.footerSep}>·</span>
-          <span style={s.footerText}>Sistema Transporte</span>
-        </div>
+
       </div>
     </div>
   )
