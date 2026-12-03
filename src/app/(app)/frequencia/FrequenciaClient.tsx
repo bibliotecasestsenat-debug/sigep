@@ -139,7 +139,7 @@ export default function FrequenciaClient({ turmas, salas, usuario, ativosPorTurm
     setCarregando(true); setMsg(null)
     ;(async () => {
       const ids = selecionadas.map(t => t.id)
-      const [{ data: als }, { data: freqs }] = await Promise.all([
+      const [{ data: als }, { data: freqs }, { data: susp }] = await Promise.all([
         // Turma em andamento: alunos ativos. Turma encerrada (correção pela coordenação):
         // os alunos cujo contrato cobria a data escolhida.
         selecionadas.every(t => nAtivos(t.id) === 0)
@@ -147,22 +147,33 @@ export default function FrequenciaClient({ turmas, salas, usuario, ativosPorTurm
               .lte('data_inicio_contrato', data).gte('data_termino_contrato', data).order('nome')
           : supabase.from('alunos').select('id, nome, matricula, turma_id').in('turma_id', ids).eq('status', 'ativo').order('nome'),
         supabase.from('frequencias').select('aluno_id, status, justificativa').in('turma_id', ids).eq('data', data),
+        // Alunos suspensos neste dia: ficam travados como "Suspenso"
+        supabase.from('suspensoes').select('aluno_id, data_emissao').in('turma_id', ids).is('anulada_em', null).contains('dias', [data]),
       ])
       if (minha !== consulta.current) return
       const lista = (als ?? []) as Aluno[]
+      const mapaSusp: Record<string, string> = {}
+      ;((susp ?? []) as { aluno_id: string; data_emissao: string }[]).forEach(x => { mapaSusp[x.aluno_id] = x.data_emissao })
+      setSuspensos(mapaSusp)
       setAlunos(lista)
       setJaRegistrada((freqs ?? []).length > 0)
-      setRegistros(montarRegistros(lista, freqs as FreqBanco[] | null))
+      const regs = montarRegistros(lista, freqs as FreqBanco[] | null)
+      Object.entries(mapaSusp).forEach(([id, em]) => {
+        if (regs[id]) regs[id] = { aluno_id: id, status: 'suspenso', justificativa: regs[id].status === 'suspenso' && regs[id].justificativa ? regs[id].justificativa : `Suspensão (termo de ${fmtData(em)})` }
+      })
+      setRegistros(regs)
       setCarregando(false)
     })()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selecionadas, data, problemaData])
 
+  const [suspensos, setSuspensos] = useState<Record<string, string>>({})
   function marcar(alunoId: string, status: StatusFrequencia) {
+    if (suspensos[alunoId]) return
     setRegistros(r => ({ ...r, [alunoId]: { ...r[alunoId], aluno_id: alunoId, status } }))
   }
   function marcarTodos(status: StatusFrequencia) {
-    setRegistros(r => { const n = { ...r }; alunos.forEach(a => { n[a.id] = { ...n[a.id], aluno_id: a.id, status } }); return n })
+    setRegistros(r => { const n = { ...r }; alunos.forEach(a => { if (!suspensos[a.id]) n[a.id] = { ...n[a.id], aluno_id: a.id, status } }); return n })
   }
 
   async function salvar() {
@@ -383,6 +394,7 @@ export default function FrequenciaClient({ turmas, salas, usuario, ativosPorTurm
                 <tbody>
                   {alunos.map((a, i) => {
                     const status = registros[a.id]?.status ?? 'presente'
+                    const travado = !!suspensos[a.id]
                     return (
                       <tr key={a.id} className="linha-tabela">
                         <td style={{ ...ui.td, color: '#94a3b8' }}>{i + 1}</td>
@@ -391,12 +403,13 @@ export default function FrequenciaClient({ turmas, salas, usuario, ativosPorTurm
                           <div style={{ fontSize: '12px', color: '#64748b' }}>{a.matricula}{!turmaUnica && ` · ${selecionadas.find(t => t.id === a.turma_id)?.nome ?? ''}`}</div>
                         </td>
                         <td style={{ ...ui.td, textAlign: 'center' }}>
-                          <div role="radiogroup" aria-label={`Registro de ${a.nome}`} style={{ display: 'inline-flex', gap: '4px' }}>
+                          <div role="radiogroup" aria-label={`Registro de ${a.nome}`} aria-disabled={travado} style={{ display: 'inline-flex', gap: '4px' }}>
                             {STATUS_OPCOES.map(o => {
                               const on = status === o.valor
                               return (
-                                <button key={o.valor} type="button" role="radio" aria-checked={on} title={o.label} onClick={() => marcar(a.id, o.valor)}
-                                  style={{ ...st.sigla, width: '36px', height: '32px', cursor: 'pointer', border: `1px solid ${on ? o.fundo : '#cbd5e1'}`, background: on ? o.fundo : '#fff', color: on ? '#fff' : '#475569' }}>
+                                <button key={o.valor} type="button" role="radio" aria-checked={on} disabled={travado && !on}
+                                  title={travado ? `Aluno suspenso neste dia (termo de ${fmtData(suspensos[a.id])})` : o.label} onClick={() => marcar(a.id, o.valor)}
+                                  style={{ ...st.sigla, width: '36px', height: '32px', cursor: travado ? 'not-allowed' : 'pointer', opacity: travado && !on ? 0.35 : 1, border: `1px solid ${on ? o.fundo : '#cbd5e1'}`, background: on ? o.fundo : '#fff', color: on ? '#fff' : '#475569' }}>
                                   {o.sigla}
                                 </button>
                               )
@@ -404,7 +417,11 @@ export default function FrequenciaClient({ turmas, salas, usuario, ativosPorTurm
                           </div>
                         </td>
                         <td style={ui.td}>
-                          {PEDE_MOTIVO.includes(status) && (
+                          {travado ? (
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '13px', color: '#6d28d9', fontWeight: 600 }}>
+                              <IcAlerta tamanho={15} /> Suspenso neste dia · termo de {fmtData(suspensos[a.id])}
+                            </span>
+                          ) : PEDE_MOTIVO.includes(status) && (
                             <input style={{ ...ui.campo, padding: '7px 10px', fontSize: '13px' }} aria-label={`Motivo de ${a.nome}`}
                               placeholder={status === 'falta' ? 'Motivo (opcional)' : 'Atestado, declaração ou motivo'}
                               value={registros[a.id]?.justificativa ?? ''}

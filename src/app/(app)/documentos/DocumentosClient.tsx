@@ -572,6 +572,7 @@ export default function DocumentosClient({ turmas, salas, ativosPorTurma, config
                       <p style={{ fontSize: '13px', color: '#334155', marginTop: '6px' }}>
                         {diasSusp.length ? <>Dias de aula suspensos: <strong>{listarDias(diasSusp)}</strong></> : 'A turma não tem dias de aula cadastrados.'}
                       </p>
+                      {diasSusp.length > 0 && <p style={{ fontSize: '12px', color: '#64748b', marginTop: '4px' }}>Ao gerar, esses dias ficam travados como &quot;Suspenso&quot; na chamada do aluno.</p>}
                     </div>
                   )}
                   <fieldset style={{ border: 0, padding: 0, margin: 0 }}>

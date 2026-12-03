@@ -1,0 +1,9 @@
+-- Dias de suspensão ficam travados como "Suspenso" na chamada (pedido de 03/12/2026).
+-- Aplicada no projeto pelo MCP do Supabase; ver o texto completo em supabase_migrations.
+-- 1) trg_aplicar_suspensao (BEFORE INSERT/UPDATE em frequencias): aluno com suspensão
+--    não anulada que inclui a data → status 'suspenso', presente false, justificativa
+--    "Suspensão (termo de DD/MM/AAAA)" se vazia.
+-- 2) trg_suspensao_atualiza_chamadas (AFTER INSERT/UPDATE OF dias em suspensoes):
+--    chamadas já lançadas nesses dias passam para 'suspenso'.
+-- 3) validar_chamada ignora a atualização automática (flag sigep.aplicando_suspensao).
+-- Suspensão anulada: a trava deixa de valer e a chamada pode ser corrigida normalmente.
