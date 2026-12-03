@@ -20,7 +20,11 @@ type Aluno = { id: string; nome: string; matricula: string; turma_id: string }
 type RegistroFreq = { aluno_id: string; status: StatusFrequencia; justificativa?: string }
 type FreqBanco = { aluno_id: string; status: StatusFrequencia; justificativa?: string | null }
 
-interface Props { turmas: Turma[]; salas: Sala[]; usuario: Usuario }
+interface Props {
+  turmas: Turma[]; salas: Sala[]; usuario: Usuario
+  turmasComAtivos: string[]
+  inicial: { turma: string | null; data: string | null }
+}
 
 // Mesmos códigos da planilha da unidade
 const STATUS_OPCOES: { valor: StatusFrequencia; sigla: string; label: string; fundo: string }[] = [
@@ -41,15 +45,20 @@ function montarRegistros(alunos: Aluno[], freqs: FreqBanco[] | null): Record<str
   return map
 }
 
-export default function FrequenciaClient({ turmas, salas, usuario }: Props) {
+export default function FrequenciaClient({ turmas, salas, usuario, turmasComAtivos, inicial }: Props) {
   const supabase = createClient()
   const gestao = usuario.perfil === 'adm' || usuario.perfil === 'coordenacao'
 
-  // Turmas que podem receber chamada: em andamento, ou encerradas há pouco (correções)
+  // Turmas que podem receber chamada.
+  // Professor: só turmas em andamento com aluno ativo (a turma encerrada sai da lista dele).
+  // ADM/coordenação: também as encerradas nos últimos 60 dias, para correções.
   const hoje = agoraSP().data
+  const ativas = useMemo(() => new Set(turmasComAtivos), [turmasComAtivos])
   const disponiveis = useMemo(
-    () => turmas.filter(t => t.data_inicio <= hoje && t.data_termino >= somarDias(hoje, gestao ? -60 : -7)),
-    [turmas, hoje, gestao],
+    () => turmas.filter(t => t.data_inicio <= hoje && (gestao
+      ? t.data_termino >= somarDias(hoje, -60)
+      : t.data_termino >= hoje && ativas.has(t.id))),
+    [turmas, hoje, gestao, ativas],
   )
   const padroes = useMemo(() => padroesDeDias(disponiveis), [disponiveis])
   const salasUsadas = useMemo(() => salas.filter(s => disponiveis.some(t => t.sala_id === s.id)), [salas, disponiveis])
@@ -98,6 +107,16 @@ export default function FrequenciaClient({ turmas, salas, usuario }: Props) {
     const sugestoes = ultimasAulas(ts, 1, gestao)
     setData(sugestoes[0] ?? hoje)
   }
+
+  // Vindo das pendências do Início: abre direto na turma e no dia
+  useEffect(() => {
+    if (!inicial.turma) return
+    const t = turmas.find(x => x.id === inicial.turma)
+    if (!t) return
+    setSelecionadas([t])
+    setData(inicial.data ?? (ultimasAulas([t], 1, gestao)[0] ?? hoje))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   function trocarTurma() {
     setSelecionadas([]); setAlunos([]); setRegistros({}); setMsg(null)

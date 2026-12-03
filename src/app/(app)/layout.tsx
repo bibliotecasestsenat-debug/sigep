@@ -5,13 +5,20 @@ import { getSessao } from '@/lib/sessao'
 // Layout único de todas as telas internas: o menu lateral fica montado
 // entre uma tela e outra, e só o conteúdo é recarregado.
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const { usuario } = await getSessao()
+  const { supabase, usuario } = await getSessao()
   if (!usuario) redirect('/login')
   if (usuario.troca_obrigatoria) redirect('/primeiro-acesso')
 
+  // Chamadas em aberto (o banco devolve só as que o perfil pode ver)
+  let pendencias = 0
+  if (usuario.perfil !== 'empresa') {
+    const { data } = await supabase.rpc('chamadas_pendentes' as never)
+    pendencias = Array.isArray(data) ? data.length : 0
+  }
+
   return (
     <div style={{ display: 'flex', minHeight: '100vh' }}>
-      <Sidebar usuario={usuario} />
+      <Sidebar usuario={usuario} pendencias={pendencias} />
       <main style={{ flex: 1, minWidth: 0, background: '#f0f4f8' }}>
         {children}
       </main>

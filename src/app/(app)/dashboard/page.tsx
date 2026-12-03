@@ -2,20 +2,23 @@ import Link from 'next/link'
 import { exigirSessao, EQUIPE } from '@/lib/sessao'
 import { IcTurmas, IcUsuarios, IcLivro, IcDocumento, IcChamada, IconeCurso } from '@/components/ui/Icones'
 import { agoraSP } from '@/lib/turmas'
+import PendenciasCard, { type Pendencia } from './PendenciasCard'
 
 export default async function DashboardPage() {
   const { supabase, usuario } = await exigirSessao(EQUIPE)
   const dia = agoraSP().data
 
   const [
-    { count: totalTurmas },
+    { data: turmasPeriodo },
+    { data: ativos },
     { count: totalAlunos },
     { count: totalCursos },
     { count: totalAdv },
     { count: totalSusp },
-    { data: turmasRecentes },
+    { data: turmasAndamento },
   ] = await Promise.all([
-    supabase.from('turmas').select('id', { count: 'exact', head: true }).lte('data_inicio', dia).gte('data_termino', dia),
+    supabase.from('turmas').select('id').lte('data_inicio', dia).gte('data_termino', dia),
+    supabase.from('alunos').select('turma_id').eq('status', 'ativo').limit(5000),
     supabase.from('alunos').select('id', { count: 'exact', head: true }).eq('status', 'ativo'),
     supabase.from('cursos').select('id', { count: 'exact', head: true }),
     supabase.from('advertencias').select('id', { count: 'exact', head: true }),
@@ -24,8 +27,15 @@ export default async function DashboardPage() {
       .select('id, codigo_sigop, nome, data_inicio, data_termino, turno, curso:cursos(nome)')
       .lte('data_inicio', dia).gte('data_termino', dia)
       .order('data_inicio', { ascending: false })
-      .limit(6),
+      .limit(40),
   ])
+  // Turma ativa = dentro do período e com pelo menos um aluno ativo
+  const comAtivos = new Set((ativos ?? []).map(a => a.turma_id))
+  const totalTurmas = (turmasPeriodo ?? []).filter(t => comAtivos.has(t.id)).length
+  const turmasRecentes = (turmasAndamento ?? []).filter(t => comAtivos.has(t.id)).slice(0, 6)
+  const { data: pend } = await supabase.rpc('chamadas_pendentes' as never)
+  const pendencias = ((pend ?? []) as Pendencia[]).slice().reverse() // mais recentes primeiro
+  const gestao = usuario.perfil === 'adm' || usuario.perfil === 'coordenacao'
   const totalDocs = (totalAdv ?? 0) + (totalSusp ?? 0)
 
   const hoje = new Date().toLocaleDateString('pt-BR', {
@@ -89,6 +99,8 @@ export default async function DashboardPage() {
         {/* ── CONTEÚDO PRINCIPAL ─────────────────────────────────────── */}
         <div style={s.mainRow}>
 
+          <div style={{ minWidth: 0 }}>
+          <PendenciasCard pendencias={pendencias} gestao={gestao} usuarioId={usuario.id} />
           {/* Tabela de turmas recentes */}
           <div style={s.card}>
             <div style={s.cardHead}>
@@ -140,6 +152,8 @@ export default async function DashboardPage() {
                 </table>
               </div>
             )}
+          </div>
+
           </div>
 
           {/* Acesso rápido */}

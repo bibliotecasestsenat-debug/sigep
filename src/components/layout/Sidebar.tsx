@@ -9,6 +9,7 @@ import { IcInicio, IcTurmas, IcUsuarios, IcChamada, IcDocumento, IcLivro, IcEngr
 
 interface SidebarProps {
   usuario: Usuario
+  pendencias?: number
 }
 
 type NavItem = {
@@ -45,7 +46,7 @@ function LogoSidebar() {
   )
 }
 
-export default function Sidebar({ usuario }: SidebarProps) {
+export default function Sidebar({ usuario, pendencias = 0 }: SidebarProps) {
   const pathname = usePathname()
   const router   = useRouter()
   const supabase = createClient()
@@ -96,6 +97,9 @@ export default function Sidebar({ usuario }: SidebarProps) {
                 <item.Icon tamanho={17} />
               </span>
               <span style={S.navLabel}>{item.label}</span>
+              {item.href === '/frequencia' && pendencias > 0 && (
+                <span style={S.badge} title={`${pendencias} chamada(s) pendente(s)`} aria-label={`${pendencias} chamadas pendentes`}>{pendencias > 99 ? '99+' : pendencias}</span>
+              )}
             </Link>
           )
         })}
@@ -224,6 +228,7 @@ const S: Record<string, React.CSSProperties> = {
     color: '#fff',
   },
   navLabel: { flex: 1 },
+  badge: { minWidth: '20px', height: '20px', padding: '0 6px', borderRadius: '10px', background: '#fff', color: '#002969', fontSize: '11px', fontWeight: 700, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontVariantNumeric: 'tabular-nums' },
   activeDot: {
     width: '5px',
     height: '5px',

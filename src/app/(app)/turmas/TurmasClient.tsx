@@ -32,6 +32,7 @@ interface Props {
   cursos: Curso[]
   professores: Professor[]
   salas: Sala[]
+  turmasComAtivos: string[]
   usuario: Usuario
 }
 
@@ -48,7 +49,7 @@ const PERFIL_LABEL: Record<string, string> = {
   prof_efetivo: 'Efetivo', prof_cnpj: 'CNPJ'
 }
 
-export default function TurmasClient({ turmasIniciais, cursos, professores, salas, usuario }: Props) {
+export default function TurmasClient({ turmasIniciais, cursos, professores, salas, turmasComAtivos, usuario }: Props) {
   const [turmas, setTurmas] = useState(turmasIniciais)
   const [modalAberto, setModalAberto] = useState(false)
   const [editando, setEditando] = useState<Turma | null>(null)
@@ -160,7 +161,11 @@ export default function TurmasClient({ turmasIniciais, cursos, professores, sala
   }
 
   const padroes = useMemo(() => padroesDeDias(turmas), [turmas])
-  const nAndamento = useMemo(() => turmas.filter(t => emAndamento(t)).length, [turmas])
+  // Em andamento = dentro do período e com pelo menos um aluno ativo.
+  // A turma encerra junto com os alunos: sai da lista "em andamento", mas fica em "Encerradas".
+  const ativas = useMemo(() => new Set(turmasComAtivos), [turmasComAtivos])
+  const andamento = (t: Turma) => emAndamento(t) && ativas.has(t.id)
+  const nAndamento = useMemo(() => turmas.filter(andamento).length, [turmas, ativas])
   const algumFiltro = !!(busca.trim() || fProfessor || fTurno || fDias || fCurso || fSala) || verTodas
 
   const turmasFiltradas = useMemo(() => {
@@ -173,9 +178,9 @@ export default function TurmasClient({ turmasIniciais, cursos, professores, sala
       (!fDias || chaveDias(t.dias_semana) === fDias) &&
       (!fCurso || t.curso?.id === fCurso) &&
       (!fSala || (fSala === 'sem' ? !t.sala_id : t.sala_id === fSala)) &&
-      (fSituacao === 'todas' || (fSituacao === 'andamento' ? emAndamento(t) : !emAndamento(t)))
+      (fSituacao === 'todas' || (fSituacao === 'andamento' ? andamento(t) : !andamento(t)))
     )
-  }, [algumFiltro, busca, fProfessor, fTurno, fDias, fCurso, fSala, fSituacao, turmas])
+  }, [algumFiltro, busca, fProfessor, fTurno, fDias, fCurso, fSala, fSituacao, turmas, ativas])
 
   function limpar() {
     setBusca(''); setFProfessor(''); setFTurno(''); setFDias(''); setFCurso(''); setFSala(''); setFSituacao('andamento'); setVerTodas(false)
