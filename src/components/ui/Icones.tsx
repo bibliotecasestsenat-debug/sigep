@@ -51,7 +51,13 @@ export const IcChave = (p: P) => <Base {...p}><circle cx="8" cy="15" r="4" /><pa
 export const IcPasta = (p: P) => <Base {...p}><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M9 7V5a1 1 0 011-1h4a1 1 0 011 1v2M3 13h18" /></Base>
 export const IcCaminhao = (p: P) => <Base {...p}><path d="M2 6h12v10H2zM14 10h4l3 3v3h-7" /><circle cx="6" cy="18" r="2" /><circle cx="17" cy="18" r="2" /></Base>
 export const IcPlanejamento = (p: P) => <Base {...p}><path d="M4 4v16h16" /><path d="M8 8h6M10 12h7M8 16h4" /></Base>
-export const IcChaveInglesa = (p: P) => <Base {...p}><path d="M14.7 6.3a4 4 0 00-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 005.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z" /></Base>
+export const IcImprimir = (p: P) => <Base {...p}><path d="M7 9V3h10v6" /><rect x="3" y="9" width="18" height="8" rx="1.5" /><path d="M7 14h10v7H7z" /></Base>
+export const IcCamera = (p: P) => <Base {...p}><path d="M3 8h4l2-3h6l2 3h4v12H3z" /><circle cx="12" cy="13.5" r="3.5" /></Base>
+export const IcAnexo = (p: P) => <Base {...p}><path d="M20 11.5l-8.2 8.2a5 5 0 01-7-7L13 4.4a3.4 3.4 0 014.8 4.8l-8.2 8.2a1.7 1.7 0 01-2.4-2.4l7.5-7.5" /></Base>
+export const IcOlho = (p: P) => <Base {...p}><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></Base>
+export const IcDesfazer = (p: P) => <Base {...p}><path d="M9 14L4 9l5-5" /><path d="M4 9h10a6 6 0 010 12h-3" /></Base>
+export const IcPlanilha = (p: P) => <Base {...p}><rect x="4" y="3" width="16" height="18" rx="1.5" /><path d="M4 9h16M4 15h16M10 3v18" /></Base>
+export const IcChaveInglesa =(p: P) => <Base {...p}><path d="M14.7 6.3a4 4 0 00-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 005.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z" /></Base>
 
 /** Símbolo do curso pela área (Administração, Logística, PCP, Mecânica). */
 export function IconeCurso({ nome, ...p }: P & { nome: string }) {

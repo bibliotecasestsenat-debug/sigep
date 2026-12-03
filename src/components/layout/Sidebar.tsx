@@ -10,6 +10,7 @@ import { IcInicio, IcTurmas, IcUsuarios, IcChamada, IcDocumento, IcLivro, IcEngr
 interface SidebarProps {
   usuario: Usuario
   pendencias?: number
+  pendenciasDocs?: number
 }
 
 type NavItem = {
@@ -46,7 +47,7 @@ function LogoSidebar() {
   )
 }
 
-export default function Sidebar({ usuario, pendencias = 0 }: SidebarProps) {
+export default function Sidebar({ usuario, pendencias = 0, pendenciasDocs = 0 }: SidebarProps) {
   const pathname = usePathname()
   const router   = useRouter()
   const supabase = createClient()
@@ -99,6 +100,9 @@ export default function Sidebar({ usuario, pendencias = 0 }: SidebarProps) {
               <span style={S.navLabel}>{item.label}</span>
               {item.href === '/frequencia' && pendencias > 0 && (
                 <span style={S.badge} title={`${pendencias} chamada(s) pendente(s)`} aria-label={`${pendencias} chamadas pendentes`}>{pendencias > 99 ? '99+' : pendencias}</span>
+              )}
+              {item.href === '/documentos' && pendenciasDocs > 0 && (
+                <span style={S.badge} title={`${pendenciasDocs} pendência(s) disciplinar(es)`} aria-label={`${pendenciasDocs} pendências disciplinares`}>{pendenciasDocs > 99 ? '99+' : pendenciasDocs}</span>
               )}
             </Link>
           )
