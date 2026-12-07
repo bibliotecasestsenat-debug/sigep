@@ -5,12 +5,13 @@ import { usePathname } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 import type { Usuario } from '@/types/database'
-import { IcInicio, IcTurmas, IcUsuarios, IcChamada, IcDocumento, IcLivro, IcEngrenagem, IcSair, IcPredio, IcUsuario } from '@/components/ui/Icones'
+import { IcInicio, IcTurmas, IcUsuarios, IcChamada, IcDocumento, IcLivro, IcEngrenagem, IcSair, IcPredio, IcUsuario, IcSaude } from '@/components/ui/Icones'
 
 interface SidebarProps {
   usuario: Usuario
   pendencias?: number
   pendenciasDocs?: number
+  pendenciasSaude?: number
 }
 
 type NavItem = {
@@ -26,6 +27,7 @@ const NAV: NavItem[] = [
   { href: '/alunos',     label: 'Alunos',        Icon: IcUsuarios,   perfis: ['adm', 'coordenacao', 'prof_efetivo', 'prof_cnpj'] },
   { href: '/frequencia', label: 'Frequência',    Icon: IcChamada,    perfis: ['adm', 'coordenacao', 'prof_efetivo', 'prof_cnpj'] },
   { href: '/documentos', label: 'Documentos',    Icon: IcDocumento,  perfis: ['adm', 'coordenacao', 'prof_efetivo', 'prof_cnpj'] },
+  { href: '/saude',      label: 'Termos de saúde', Icon: IcSaude,  perfis: ['adm', 'coordenacao', 'prof_efetivo', 'prof_cnpj'] },
   { href: '/cursos',     label: 'Cursos',        Icon: IcLivro,      perfis: ['adm', 'coordenacao'] },
   { href: '/admin',      label: 'Administração', Icon: IcEngrenagem, perfis: ['adm'] },
   // Só o perfil empresa vê o próprio portal
@@ -49,7 +51,7 @@ function LogoSidebar() {
   )
 }
 
-export default function Sidebar({ usuario, pendencias = 0, pendenciasDocs = 0 }: SidebarProps) {
+export default function Sidebar({ usuario, pendencias = 0, pendenciasDocs = 0, pendenciasSaude = 0 }: SidebarProps) {
   const pathname = usePathname()
   const router   = useRouter()
   const supabase = createClient()
@@ -105,6 +107,9 @@ export default function Sidebar({ usuario, pendencias = 0, pendenciasDocs = 0 }:
               )}
               {item.href === '/documentos' && pendenciasDocs > 0 && (
                 <span style={S.badge} title={`${pendenciasDocs} pendência(s) disciplinar(es)`} aria-label={`${pendenciasDocs} pendências disciplinares`}>{pendenciasDocs > 99 ? '99+' : pendenciasDocs}</span>
+              )}
+              {item.href === '/saude' && pendenciasSaude > 0 && (
+                <span style={S.badge} title={`${pendenciasSaude} aluno(s) sem todos os termos de saúde`} aria-label={`${pendenciasSaude} alunos com termos de saúde pendentes`}>{pendenciasSaude > 99 ? '99+' : pendenciasSaude}</span>
               )}
             </Link>
           )

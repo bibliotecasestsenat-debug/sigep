@@ -4,6 +4,7 @@ import { IcTurmas, IcUsuarios, IcLivro, IcDocumento, IcChamada, IconeCurso } fro
 import { agoraSP } from '@/lib/turmas'
 import PendenciasCard, { type Pendencia } from './PendenciasCard'
 import PendenciasDisciplinaresCard, { type PendenciaDisciplinar } from './PendenciasDisciplinaresCard'
+import TermosSaudeCard, { type PendenciaSaude } from './TermosSaudeCard'
 
 export default async function DashboardPage() {
   const { supabase, usuario } = await exigirSessao(EQUIPE)
@@ -34,9 +35,10 @@ export default async function DashboardPage() {
   const comAtivos = new Set((ativos ?? []).map(a => a.turma_id))
   const totalTurmas = (turmasPeriodo ?? []).filter(t => comAtivos.has(t.id)).length
   const turmasRecentes = (turmasAndamento ?? []).filter(t => comAtivos.has(t.id)).slice(0, 6)
-  const [{ data: pend }, { data: pendDisc }] = await Promise.all([
+  const [{ data: pend }, { data: pendDisc }, { data: pendSaude }] = await Promise.all([
     supabase.rpc('chamadas_pendentes' as never),
     supabase.rpc('pendencias_disciplinares' as never),
+    supabase.rpc('pendencias_termos_saude' as never),
   ])
   const pendenciasDisc = (Array.isArray(pendDisc) ? pendDisc : []) as PendenciaDisciplinar[]
   const pendencias = ((pend ?? []) as Pendencia[]).slice().reverse() // mais recentes primeiro
@@ -107,6 +109,7 @@ export default async function DashboardPage() {
           <div style={{ minWidth: 0 }}>
           <PendenciasCard pendencias={pendencias} gestao={gestao} usuarioId={usuario.id} />
           <PendenciasDisciplinaresCard itens={pendenciasDisc} gestao={gestao} usuarioId={usuario.id} />
+          <TermosSaudeCard itens={(Array.isArray(pendSaude) ? pendSaude : []) as PendenciaSaude[]} />
           {/* Tabela de turmas recentes */}
           <div style={s.card}>
             <div style={s.cardHead}>

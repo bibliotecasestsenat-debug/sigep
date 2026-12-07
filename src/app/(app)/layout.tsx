@@ -12,18 +12,21 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   // Chamadas em aberto (o banco devolve só as que o perfil pode ver)
   let pendencias = 0
   let pendenciasDocs = 0
+  let pendenciasSaude = 0
   if (usuario.perfil !== 'empresa') {
-    const [ch, dc] = await Promise.all([
+    const [ch, dc, sa] = await Promise.all([
       supabase.rpc('chamadas_pendentes' as never),
       supabase.rpc('pendencias_disciplinares' as never),
+      supabase.rpc('pendencias_termos_saude' as never),
     ])
     pendencias = Array.isArray(ch.data) ? ch.data.length : 0
     pendenciasDocs = Array.isArray(dc.data) ? dc.data.length : 0
+    pendenciasSaude = Array.isArray(sa.data) ? sa.data.length : 0
   }
 
   return (
     <div style={{ display: 'flex', minHeight: '100vh' }}>
-      <Sidebar usuario={usuario} pendencias={pendencias} pendenciasDocs={pendenciasDocs} />
+      <Sidebar usuario={usuario} pendencias={pendencias} pendenciasDocs={pendenciasDocs} pendenciasSaude={pendenciasSaude} />
       <main style={{ flex: 1, minWidth: 0, background: '#f0f4f8' }}>
         {children}
       </main>

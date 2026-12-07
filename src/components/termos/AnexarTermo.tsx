@@ -6,8 +6,10 @@ import { IcAnexo, IcCamera, IcOlho } from '@/components/ui/Icones'
 import { abrirTermoAssinado, enviarTermoAssinado, type TipoDoc } from '@/lib/documentos'
 
 /** Envio do termo assinado: foto (câmera do celular) ou arquivo (PDF/imagem). */
-export function AnexarTermo({ tipo, documentoId, alunoId, onEnviado, compacto }: {
-  tipo: TipoDoc; documentoId: string; alunoId: string; onEnviado: (caminho: string) => void; compacto?: boolean
+export function AnexarTermo({ tipo, documentoId, alunoId, onEnviado, compacto, enviarArquivo }: {
+  tipo?: TipoDoc; documentoId?: string; alunoId: string; onEnviado: (caminho: string) => void; compacto?: boolean
+  /** Envio próprio (ex.: termo de saúde). Sem ele, anexa ao termo disciplinar `tipo`/`documentoId`. */
+  enviarArquivo?: (f: File) => Promise<string>
 }) {
   const foto = useRef<HTMLInputElement>(null)
   const arq = useRef<HTMLInputElement>(null)
@@ -17,7 +19,7 @@ export function AnexarTermo({ tipo, documentoId, alunoId, onEnviado, compacto }:
   async function enviar(f?: File | null) {
     if (!f) return
     setEnviando(true); setErro('')
-    try { onEnviado(await enviarTermoAssinado(tipo, documentoId, alunoId, f)) }
+    try { onEnviado(await (enviarArquivo ? enviarArquivo(f) : enviarTermoAssinado(tipo!, documentoId!, alunoId, f))) }
     catch (e) { setErro((e as Error).message) }
     finally { setEnviando(false); if (foto.current) foto.current.value = ''; if (arq.current) arq.current.value = '' }
   }

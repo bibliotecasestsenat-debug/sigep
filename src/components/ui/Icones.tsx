@@ -57,6 +57,7 @@ export const IcAnexo = (p: P) => <Base {...p}><path d="M20 11.5l-8.2 8.2a5 5 0 0
 export const IcOlho = (p: P) => <Base {...p}><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></Base>
 export const IcDesfazer = (p: P) => <Base {...p}><path d="M9 14L4 9l5-5" /><path d="M4 9h10a6 6 0 010 12h-3" /></Base>
 export const IcPlanilha = (p: P) => <Base {...p}><rect x="4" y="3" width="16" height="18" rx="1.5" /><path d="M4 9h16M4 15h16M10 3v18" /></Base>
+export const IcSaude = (p: P) => <Base {...p}><path d="M12 20.5s-8-4.6-8-10.4A4.3 4.3 0 0112 7.6a4.3 4.3 0 018 2.5c0 5.8-8 10.4-8 10.4z" /><path d="M12 10.5v5M9.5 13h5" /></Base>
 export const IcChaveInglesa =(p: P) => <Base {...p}><path d="M14.7 6.3a4 4 0 00-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 005.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z" /></Base>
 
 /** Símbolo do curso pela área (Administração, Logística, PCP, Mecânica). */

@@ -26,17 +26,38 @@ async function prepararImagem(arquivo: File): Promise<Blob> {
   }
 }
 
-export async function enviarTermoAssinado(tipo: TipoDoc, documentoId: string, alunoId: string, arquivo: File) {
-  const supabase = createClient()
+/** Confere o tipo e o tamanho e devolve o corpo pronto para envio (foto vira JPEG leve). */
+async function prepararArquivo(arquivo: File) {
   const ehPdf = arquivo.type === 'application/pdf' || /\.pdf$/i.test(arquivo.name)
   if (!ehPdf && !arquivo.type.startsWith('image/')) throw new Error('Envie uma foto ou um arquivo PDF.')
   const corpo: Blob = ehPdf ? arquivo : await prepararImagem(arquivo)
   if (corpo.size > 10 * 1024 * 1024) throw new Error('O arquivo passa de 10 MB. Envie um PDF menor ou uma foto.')
-  const caminho = `${alunoId}/${tipo}-${documentoId}-${Date.now()}.${ehPdf ? 'pdf' : 'jpg'}`
-  const up = await supabase.storage.from('documentos').upload(caminho, corpo, { contentType: ehPdf ? 'application/pdf' : 'image/jpeg', upsert: false })
+  return { corpo, ext: ehPdf ? 'pdf' : 'jpg', tipo: ehPdf ? 'application/pdf' : 'image/jpeg' }
+}
+
+export async function enviarTermoAssinado(tipo: TipoDoc, documentoId: string, alunoId: string, arquivo: File) {
+  const supabase = createClient()
+  const { corpo, ext, tipo: contentType } = await prepararArquivo(arquivo)
+  const caminho = `${alunoId}/${tipo}-${documentoId}-${Date.now()}.${ext}`
+  const up = await supabase.storage.from('documentos').upload(caminho, corpo, { contentType, upsert: false })
   if (up.error) throw new Error(up.error.message)
   const { error } = await supabase.rpc('anexar_documento' as never, { p_tipo: tipo, p_id: documentoId, p_path: caminho } as never)
   if (error) throw new Error(error.message)
+  return caminho
+}
+
+/**
+ * Termo de saúde assinado (Fisioterapia, Odontologia, Nutrição, Psicologia).
+ * Fica em documentos/saude/<aluno_id>/: a pasta "saude" não aparece para a empresa.
+ */
+export async function enviarTermoSaude(alunoId: string, arquivo: File) {
+  const supabase = createClient()
+  const { corpo, ext, tipo: contentType } = await prepararArquivo(arquivo)
+  const caminho = `saude/${alunoId}/termo-${Date.now()}.${ext}`
+  const up = await supabase.storage.from('documentos').upload(caminho, corpo, { contentType, upsert: false })
+  if (up.error) throw new Error(up.error.message)
+  const { error } = await supabase.from('termos_saude_arquivos').insert({ aluno_id: alunoId, path: caminho } as never)
+  if (error) { await supabase.storage.from('documentos').remove([caminho]); throw new Error(error.message) }
   return caminho
 }
 
