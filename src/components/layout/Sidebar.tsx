@@ -258,6 +258,7 @@ const S: Record<string, React.CSSProperties> = {
   logoutBtn: {
     display: 'flex',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: '10px',
     width: '100%',
     padding: '9px 10px',
@@ -272,8 +273,8 @@ const S: Record<string, React.CSSProperties> = {
   version: {
     textAlign: 'center',
     fontSize: '9.5px',
-    color: 'rgba(255,255,255,0.18)',
-    marginTop: '8px',
+    color: 'rgba(255,255,255,0.4)',
+    marginTop: '6px',
     padding: '2px',
   },
 }
