@@ -15,10 +15,10 @@ export default async function DocumentosPage({ searchParams }: { searchParams: P
     // Termos emitidos que ainda não têm o arquivo assinado
     supabase.from('advertencias')
       .select('id, aluno_id, turma_id, data, descricao, motivos, observacoes, created_at, aluno:alunos(id, nome, matricula), turma:turmas(codigo_sigop, nome, curso:cursos(nome))')
-      .is('arquivo_path', null).is('anulada_em', null).order('created_at', { ascending: false }).limit(200),
+      .is('arquivo_path', null).is('anulada_em', null).eq('origem', 'sigep').order('created_at', { ascending: false }).limit(200),
     supabase.from('suspensoes')
       .select('id, aluno_id, turma_id, data_emissao, data_inicio, data_termino, dias, motivo, motivos, observacoes, created_at, aluno:alunos(id, nome, matricula), turma:turmas(codigo_sigop, nome, curso:cursos(nome))')
-      .is('arquivo_path', null).is('anulada_em', null).order('created_at', { ascending: false }).limit(200),
+      .is('arquivo_path', null).is('anulada_em', null).eq('origem', 'sigep').order('created_at', { ascending: false }).limit(200),
     (async () => {
       const todos: { turma_id: string }[] = []
       for (let de = 0; de < 20000; de += 1000) {

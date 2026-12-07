@@ -35,8 +35,8 @@ export default async function EmpresaPage({ searchParams }: { searchParams: Prom
     if (!data || data.length < 1000) break
   }
   const [advRes, suspRes] = await Promise.all([
-    supabase.from('advertencias').select('id, aluno_id, turma_id, descricao, data, motivos, observacoes, arquivo_path, anulada_em').in('aluno_id', ids).is('anulada_em', null).order('data', { ascending: false }),
-    supabase.from('suspensoes').select('id, aluno_id, turma_id, motivo, data_inicio, data_termino, data_emissao, dias, motivos, observacoes, arquivo_path, anulada_em').in('aluno_id', ids).is('anulada_em', null).order('data_emissao', { ascending: false }),
+    supabase.from('advertencias').select('id, aluno_id, turma_id, descricao, data, motivos, observacoes, arquivo_path, anulada_em, origem').in('aluno_id', ids).is('anulada_em', null).order('data', { ascending: false }),
+    supabase.from('suspensoes').select('id, aluno_id, turma_id, motivo, data_inicio, data_termino, data_emissao, dias, motivos, observacoes, arquivo_path, anulada_em, origem').in('aluno_id', ids).is('anulada_em', null).order('data_emissao', { ascending: false }),
   ])
 
   return (

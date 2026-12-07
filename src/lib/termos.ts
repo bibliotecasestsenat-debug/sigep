@@ -92,8 +92,10 @@ export function resumoMotivos(tipo: 'advertencia' | 'suspensao', motivos: string
 }
 
 /** Situação do termo, na ordem do fluxo: gerado → assinado e anexado (ou anulado). */
-export function etapaDocumento(d: { arquivo_path?: string | null; anulada_em?: string | null }) {
+export function etapaDocumento(d: { arquivo_path?: string | null; anulada_em?: string | null; origem?: string | null }) {
   if (d.anulada_em) return { rotulo: 'Anulado', cor: '#475569', fundo: '#f1f5f9', borda: '#e2e8f0' }
+  // Histórico trazido dos comentários da planilha de frequência (antes do SIGEP)
+  if (d.origem === 'planilha' && !d.arquivo_path) return { rotulo: 'Registro da planilha', cor: '#334155', fundo: '#f1f5f9', borda: '#cbd5e1' }
   if (d.arquivo_path) return { rotulo: 'Assinado e anexado', cor: '#15803d', fundo: '#f0fdf4', borda: '#bbf7d0' }
   return { rotulo: 'Aguardando assinatura', cor: '#b45309', fundo: '#fffbeb', borda: '#fde68a' }
 }

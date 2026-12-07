@@ -148,7 +148,7 @@ export default function FrequenciaClient({ turmas, salas, usuario, ativosPorTurm
           : supabase.from('alunos').select('id, nome, matricula, turma_id').in('turma_id', ids).eq('status', 'ativo').order('nome'),
         supabase.from('frequencias').select('aluno_id, status, justificativa').in('turma_id', ids).eq('data', data),
         // Alunos suspensos neste dia: ficam travados como "Suspenso"
-        supabase.from('suspensoes').select('aluno_id, data_emissao').in('turma_id', ids).is('anulada_em', null).contains('dias', [data]),
+        supabase.from('suspensoes').select('aluno_id, data_emissao').in('turma_id', ids).is('anulada_em', null).eq('origem', 'sigep').contains('dias', [data]),
       ])
       if (minha !== consulta.current) return
       const lista = (als ?? []) as Aluno[]

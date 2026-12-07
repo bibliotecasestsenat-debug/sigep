@@ -17,10 +17,10 @@ type Aluno = {
   data_inicio_contrato: string | null; data_termino_contrato: string | null; turma: Turma | null
 }
 type Frequencia = { id: string; aluno_id: string; turma_id: string; data: string; presente: boolean; status?: string; justificativa: string | null }
-type Advertencia = { id: string; aluno_id: string; descricao: string; data: string; motivos?: string[] | null; observacoes?: string | null; arquivo_path?: string | null; anulada_em?: string | null }
+type Advertencia = { id: string; aluno_id: string; descricao: string; data: string; motivos?: string[] | null; observacoes?: string | null; arquivo_path?: string | null; anulada_em?: string | null; origem?: string | null }
 type Suspensao = {
   id: string; aluno_id: string; motivo: string; data_inicio: string; data_termino: string; data_emissao?: string | null
-  dias?: string[] | null; motivos?: string[] | null; observacoes?: string | null; arquivo_path?: string | null; anulada_em?: string | null
+  dias?: string[] | null; motivos?: string[] | null; observacoes?: string | null; arquivo_path?: string | null; anulada_em?: string | null; origem?: string | null
 }
 
 interface Props {

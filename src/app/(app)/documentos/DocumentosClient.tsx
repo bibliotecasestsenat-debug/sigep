@@ -30,6 +30,7 @@ type Doc = {
   motivos?: string[] | null; observacoes?: string | null; descricao?: string | null; motivo?: string | null
   arquivo_path?: string | null; arquivo_enviado_em?: string | null
   anulada_em?: string | null; motivo_anulacao?: string | null; created_at?: string
+  origem?: string | null; conta_regra?: boolean | null
 }
 type Aguardando = Doc & {
   aluno: { id: string; nome: string; matricula: string } | null
@@ -185,8 +186,8 @@ export default function DocumentosClient({ turmas, salas, ativosPorTurma, config
   const [abrirAoCarregar, setAbrirAoCarregar] = useState<Tipo | null>(null)
 
   const validos = historico.filter(d => !d.anulada_em)
-  const ultimaSusp = validos.filter(d => d.tipo === 'suspensao').map(d => d.data_doc).sort().pop() ?? null
-  const advDesdeSusp = validos.filter(d => d.tipo === 'advertencia' && (!ultimaSusp || d.data_doc > ultimaSusp))
+  const ultimaSusp = validos.filter(d => d.tipo === 'suspensao' && d.conta_regra !== false).map(d => d.data_doc).sort().pop() ?? null
+  const advDesdeSusp = validos.filter(d => d.tipo === 'advertencia' && d.conta_regra !== false && (!ultimaSusp || d.data_doc > ultimaSusp))
   const cobertura = [somarDias(INICIO_CONTROLE, -1), ...validos.map(d => d.data_doc), dispensaAte ?? ''].filter(Boolean).sort().pop()!
   const faltasAbertas = faltas.filter(f => f.status === 'falta' && f.data > cobertura).map(f => f.data).sort()
   const proximaEhSuspensao = advDesdeSusp.length >= LIMITE_ADVERTENCIAS
@@ -509,7 +510,7 @@ export default function DocumentosClient({ turmas, salas, ativosPorTurma, config
                             <td style={{ ...ui.td, textAlign: 'right' }}>
                               <div style={{ display: 'inline-flex', gap: '6px', flexWrap: 'wrap', justifyContent: 'flex-end', alignItems: 'center' }}>
                                 {d.arquivo_path && <VerTermoAssinado caminho={d.arquivo_path} />}
-                                <button type="button" style={st.btnPeq} onClick={() => setOculto({ d: dados, modo: 'imprimir' })} title="Imprimir o termo"><IcImprimir tamanho={15} /> Imprimir</button>
+                                {d.origem !== 'planilha' && <button type="button" style={st.btnPeq} onClick={() => setOculto({ d: dados, modo: 'imprimir' })} title="Imprimir o termo"><IcImprimir tamanho={15} /> Imprimir</button>}
                                 {!d.anulada_em && !d.arquivo_path && <AnexarTermo compacto tipo={d.tipo} documentoId={d.id} alunoId={d.aluno_id} onEnviado={c => anexado(d.id, c)} />}
                                 {gestao && !d.anulada_em && anulando !== d.id && <button type="button" style={{ ...ui.btnTexto, color: '#b91c1c' }} onClick={() => { setAnulando(d.id); setMotivoGestao(''); setErroGestao('') }}>Anular</button>}
                               </div>
