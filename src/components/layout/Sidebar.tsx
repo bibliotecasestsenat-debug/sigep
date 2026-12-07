@@ -142,12 +142,17 @@ const S: Record<string, React.CSSProperties> = {
   logoArea: {
     padding: '24px 20px 18px',
     borderBottom: '1px solid rgba(255,255,255,0.1)',
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    textAlign: 'center',
   },
   logoSub: {
     fontSize: '11px',
     color: 'rgba(255,255,255,0.6)',
     marginTop: '12px',
     lineHeight: 1.4,
+    maxWidth: '190px',
   },
   userCard: {
     display: 'flex',
