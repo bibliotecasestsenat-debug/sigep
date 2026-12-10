@@ -147,10 +147,10 @@ img { max-width: 100%; }
   .topo-movel .menu-botao:active { background: rgba(255,255,255,.12); }
   .topo-movel .topo-titulo { flex: 1; min-width: 0; font-size: 15px; font-weight: 700; letter-spacing: .2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .topo-movel .topo-titulo small { display: block; font-size: 11px; font-weight: 500; color: rgba(255,255,255,.6); }
+  /* Ponto de aviso no canto do ☰ (o número fica em cada item do menu) */
   .topo-movel .topo-ponto {
-    position: absolute; top: 7px; right: 6px; min-width: 18px; height: 18px; padding: 0 5px;
-    border-radius: 9px; background: #fff; color: #002969; font-size: 10.5px; font-weight: 700;
-    display: inline-flex; align-items: center; justify-content: center;
+    position: absolute; top: 6px; right: 4px; width: 10px; height: 10px;
+    border-radius: 50%; background: #f59e0b; box-shadow: 0 0 0 2px #002969;
   }
   .menu-lateral {
     position: fixed !important; top: 0; left: 0; bottom: 0; z-index: 1001;

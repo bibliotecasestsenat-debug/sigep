@@ -85,8 +85,8 @@ export default function Sidebar({ usuario, pendencias = 0, pendenciasDocs = 0, p
     <>
     <header className="topo-movel">
       <button type="button" className="menu-botao" aria-label={`Abrir o menu${totalAvisos ? ` (${totalAvisos} pendências)` : ''}`} aria-expanded={aberto} aria-controls="menu-lateral" onClick={() => setAberto(true)}>
-        <IcMenu tamanho={24} />
-        {totalAvisos > 0 && <span className="topo-ponto" aria-hidden>{totalAvisos > 99 ? '99+' : totalAvisos}</span>}
+        <IcMenu tamanho={26} />
+        {totalAvisos > 0 && <span className="topo-ponto" aria-hidden />}
       </button>
       <div className="topo-titulo">
         <small>SIGEP</small>
