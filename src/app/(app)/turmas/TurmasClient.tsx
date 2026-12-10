@@ -187,7 +187,7 @@ export default function TurmasClient({ turmasIniciais, cursos, professores, sala
   }
 
   return (
-    <div style={ui.pagina}>
+    <div className="pagina" style={ui.pagina}>
       <div style={ui.cabecalho}>
         <div>
           <h1 style={ui.titulo}>Turmas</h1>
@@ -274,11 +274,11 @@ export default function TurmasClient({ turmasIniciais, cursos, professores, sala
             <button style={ui.btnTexto} onClick={limpar}><IcFechar tamanho={14} /> Limpar filtros</button>
           </div>
           <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+            <table className="tabela-cartoes" style={{ width: '100%', borderCollapse: 'collapse' }}>
               <thead>
                 <tr>
                   <th style={ui.th}>SIGOP</th>
-                  <th style={ui.th}>Turma</th>
+                  <th style={ui.th} data-cartao="titulo">Turma</th>
                   <th style={ui.th}>Curso</th>
                   <th style={ui.th}>Professor</th>
                   <th style={ui.th}>Turno e dias</th>
@@ -330,7 +330,7 @@ export default function TurmasClient({ turmasIniciais, cursos, professores, sala
         titulo={editando ? 'Editar Turma' : 'Nova Turma'}
       >
         <form onSubmit={salvar} style={styles.form}>
-          <div style={styles.row2}>
+          <div className="grade-2" style={styles.row2}>
             <div style={styles.field}>
               <label style={ui.rotulo}>Código SIGOP *</label>
               <input style={ui.campo} value={form.codigo_sigop} onChange={e => setForm(f => ({ ...f, codigo_sigop: e.target.value }))} placeholder="Ex: DN122-001" required />
@@ -341,7 +341,7 @@ export default function TurmasClient({ turmasIniciais, cursos, professores, sala
             </div>
           </div>
 
-          <div style={styles.row2}>
+          <div className="grade-2" style={styles.row2}>
             <div style={styles.field}>
               <label style={ui.rotulo}>Curso *</label>
               <select style={ui.campo} value={form.curso_id} onChange={e => setForm(f => ({ ...f, curso_id: e.target.value }))} required>
@@ -358,7 +358,7 @@ export default function TurmasClient({ turmasIniciais, cursos, professores, sala
             </div>
           </div>
 
-          <div style={styles.row2}>
+          <div className="grade-2" style={styles.row2}>
             <div style={styles.field}>
               <label style={ui.rotulo}>Turno *</label>
               <select style={ui.campo} value={form.turno} onChange={e => setForm(f => ({ ...f, turno: e.target.value }))}>
@@ -389,7 +389,7 @@ export default function TurmasClient({ turmasIniciais, cursos, professores, sala
             </div>
           </div>
 
-          <div style={styles.row2}>
+          <div className="grade-2" style={styles.row2}>
             <div style={styles.field}>
               <label style={ui.rotulo}>Início *</label>
               <input style={ui.campo} type="date" value={form.data_inicio} onChange={e => setForm(f => ({ ...f, data_inicio: e.target.value }))} required />

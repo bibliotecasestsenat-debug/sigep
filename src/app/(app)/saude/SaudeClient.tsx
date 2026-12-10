@@ -87,7 +87,7 @@ export default function SaudeClient({ turmas, alunos, termos, arquivos, turmaIni
   }
 
   return (
-    <div style={ui.pagina}>
+    <div className="pagina" style={ui.pagina}>
       <div style={ui.cabecalho}>
         <div>
           <h1 style={ui.titulo}>Termos de saúde</h1>
@@ -143,10 +143,10 @@ export default function SaudeClient({ turmas, alunos, termos, arquivos, turmaIni
         {lista.length === 0 ? (
           <div style={ui.vazio}>{situacao === 'pendentes' ? 'Nenhum aluno com termo pendente neste filtro.' : 'Nenhum aluno neste filtro.'}</div>
         ) : (
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+          <table className="tabela-cartoes" style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
               <tr>
-                <th style={ui.th}>Aluno</th>
+                <th style={ui.th} data-cartao="titulo">Aluno</th>
                 <th style={ui.th}>Turma</th>
                 <th style={{ ...ui.th, textAlign: 'center' }}>Autorizações</th>
                 <th style={ui.th}>Termo assinado</th>
@@ -168,7 +168,7 @@ export default function SaudeClient({ turmas, alunos, termos, arquivos, turmaIni
                       </td>
                       <td style={{ ...ui.td, whiteSpace: 'nowrap' }}>{tu ? <>{tu.nome} <span style={ui.codigo}>{tu.codigo_sigop}</span></> : '—'}</td>
                       <td style={{ ...ui.td, textAlign: 'center', whiteSpace: 'nowrap' }}>
-                        <div style={{ display: 'inline-flex', gap: '6px', opacity: salvando[a.id] ? 0.6 : 1 }}>
+                        <div className="letras-saude" style={{ display: 'inline-flex', gap: '6px', opacity: salvando[a.id] ? 0.6 : 1 }}>
                           {SERVICOS.map(s => (
                             <button key={s.chave} type="button" onClick={() => alternar(a.id, s.chave)}
                               aria-pressed={t[s.chave]} aria-label={`${s.nome}: ${t[s.chave] ? 'autorizado' : 'não autorizado'}`}

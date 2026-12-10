@@ -304,7 +304,7 @@ export default function DocumentosClient({ turmas, salas, ativosPorTurma, config
   }
 
   return (
-    <div style={ui.pagina}>
+    <div className="pagina" style={ui.pagina}>
       <div style={ui.cabecalho}>
         <div>
           <h1 style={ui.titulo}>Documentos</h1>
@@ -494,8 +494,8 @@ export default function DocumentosClient({ turmas, salas, ativosPorTurma, config
               <h3 style={st.subtitulo}>Histórico</h3>
               {historico.length === 0 ? <p style={{ fontSize: '13px', color: '#64748b' }}>Nenhuma advertência ou suspensão registrada.</p> : (
                 <div style={{ overflowX: 'auto', border: '1px solid #e2e8f0', borderRadius: '8px' }}>
-                  <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-                    <thead><tr><th style={ui.th}>Documento</th><th style={ui.th}>Data</th><th style={ui.th}>Motivo</th><th style={ui.th}>Situação</th><th style={{ ...ui.th, textAlign: 'right' }}>Ações</th></tr></thead>
+                  <table className="tabela-cartoes" style={{ width: '100%', borderCollapse: 'collapse' }}>
+                    <thead><tr><th style={ui.th} data-cartao="titulo">Documento</th><th style={ui.th}>Data</th><th style={ui.th}>Motivo</th><th style={ui.th}>Situação</th><th style={{ ...ui.th, textAlign: 'right' }}>Ações</th></tr></thead>
                     <tbody>
                       {historico.map(d => {
                         const et = etapaDocumento(d)
@@ -606,7 +606,7 @@ export default function DocumentosClient({ turmas, salas, ativosPorTurma, config
                 </form>
               )}
             </div>
-            <div style={{ flex: '0 0 auto' }}>
+            <div style={{ flex: '0 1 476px', minWidth: 0, maxWidth: '100%' }}>
               <div style={{ ...ui.rotulo, marginBottom: '8px' }}>Prévia (A4)</div>
               <PreviaA4 refFolha={previa}><Termo d={dadosPrevia} /></PreviaA4>
             </div>
@@ -669,10 +669,23 @@ function ListaAlunos({ alunos, turmaPorId, onEscolher, semTurma }: { alunos: Alu
 
 /** Mostra a folha A4 reduzida; a folha dentro continua em tamanho real (para imprimir/PDF). */
 function PreviaA4({ children, refFolha }: { children: React.ReactNode; refFolha: React.RefObject<HTMLDivElement> }) {
-  const escala = 0.6
+  // Até 60% do tamanho real; no celular encolhe para caber na largura da tela
+  const caixa = useRef<HTMLDivElement>(null)
+  const [escala, setEscala] = useState(0.6)
+  useEffect(() => {
+    const el = caixa.current
+    if (!el) return
+    const medir = () => setEscala(Math.min(0.6, Math.max(0.25, (el.clientWidth || 476) / 794)))
+    medir()
+    const ro = new ResizeObserver(medir)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
   return (
-    <div style={{ width: `${794 * escala}px`, height: `${1123 * escala}px`, overflow: 'hidden', border: '1px solid #cbd5e1', borderRadius: '4px', boxShadow: '0 4px 16px rgba(15,23,42,.08)', background: '#fff', maxWidth: '100%' }}>
-      <div ref={refFolha} style={{ transform: `scale(${escala})`, transformOrigin: 'top left', width: '794px' }}>{children}</div>
+    <div ref={caixa} style={{ width: '476px', maxWidth: '100%' }}>
+      <div style={{ width: `${794 * escala}px`, height: `${1123 * escala}px`, overflow: 'hidden', border: '1px solid #cbd5e1', borderRadius: '4px', boxShadow: '0 4px 16px rgba(15,23,42,.08)', background: '#fff' }}>
+        <div ref={refFolha} style={{ transform: `scale(${escala})`, transformOrigin: 'top left', width: '794px' }}>{children}</div>
+      </div>
     </div>
   )
 }

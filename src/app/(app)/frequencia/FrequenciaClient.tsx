@@ -204,7 +204,7 @@ export default function FrequenciaClient({ turmas, salas, usuario, ativosPorTurm
   const turmaUnica = selecionadas.length === 1 ? selecionadas[0] : null
 
   return (
-    <div style={ui.pagina}>
+    <div className="pagina" style={ui.pagina}>
       <div style={ui.cabecalho}>
         <div>
           <h1 style={ui.titulo}>Chamada</h1>
@@ -361,7 +361,7 @@ export default function FrequenciaClient({ turmas, salas, usuario, ativosPorTurm
             <h2 id="passo3" style={st.passoTitulo}>
               Chamada {turmaUnica ? `· ${turmaUnica.nome}` : `· ${selecionadas.length} turmas`}
             </h2>
-            <div style={{ marginLeft: 'auto', display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+            <div className="chamada-acoes" style={{ marginLeft: 'auto', display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
               <button style={ui.btnSecundario} onClick={() => marcarTodos('presente')}>Todos presentes</button>
               <button style={ui.btnSecundario} onClick={() => marcarTodos('greve')}>Greve (todos)</button>
             </div>
@@ -382,7 +382,7 @@ export default function FrequenciaClient({ turmas, salas, usuario, ativosPorTurm
             <div style={ui.vazio}>Nenhum aluno ativo nesta turma.</div>
           ) : (
             <div style={{ overflowX: 'auto' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+              <table className="tabela-chamada" style={{ width: '100%', borderCollapse: 'collapse' }}>
                 <thead>
                   <tr>
                     <th style={{ ...ui.th, width: '44px' }}>Nº</th>
@@ -436,7 +436,7 @@ export default function FrequenciaClient({ turmas, salas, usuario, ativosPorTurm
             </div>
           )}
 
-          <div style={st.rodape}>
+          <div className="chamada-rodape" style={st.rodape}>
             <div aria-live="polite" style={{ flex: 1 }}>
               {msg && <div style={msg.tipo === 'ok' ? ui.ok : ui.erro} role={msg.tipo === 'erro' ? 'alert' : 'status'}>{msg.texto}</div>}
             </div>

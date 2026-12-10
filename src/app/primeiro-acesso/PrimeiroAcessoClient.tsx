@@ -61,7 +61,7 @@ export default function PrimeiroAcessoClient({ nome, perfil }: { nome: string; p
 
   return (
     <main style={st.fundo}>
-      <div style={st.card}>
+      <div className="cartao-login" style={st.card}>
         <img src="/logo-sest-senat-vertical.png" alt="SEST SENAT · CNT / SEST SENAT / ITL · Sistema Transporte" style={{ width: '200px', height: 'auto', marginBottom: '24px' }} />
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', color: '#002969', marginBottom: '6px' }}>
           <IcCadeado tamanho={20} />

@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation'
 import Sidebar from '@/components/layout/Sidebar'
 import { getSessao } from '@/lib/sessao'
+import RotularTabelas from '@/components/layout/RotularTabelas'
 
 // Layout único de todas as telas internas: o menu lateral fica montado
 // entre uma tela e outra, e só o conteúdo é recarregado.
@@ -25,9 +26,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   }
 
   return (
-    <div style={{ display: 'flex', minHeight: '100vh' }}>
+    <div className="app-shell">
       <Sidebar usuario={usuario} pendencias={pendencias} pendenciasDocs={pendenciasDocs} pendenciasSaude={pendenciasSaude} />
-      <main style={{ flex: 1, minWidth: 0, background: '#f0f4f8' }}>
+      <main className="app-main">
+        <RotularTabelas />
         {children}
       </main>
     </div>

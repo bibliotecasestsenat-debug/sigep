@@ -174,7 +174,7 @@ export default function AlunosClient({ turmas, cursos, total, ativos, usuario }:
   const alunosFiltrados = alunos
 
   return (
-    <div style={ui.pagina}>
+    <div className="pagina" style={ui.pagina}>
       <div style={ui.cabecalho}>
         <div>
           <h1 style={ui.titulo}>Alunos</h1>
@@ -250,11 +250,11 @@ export default function AlunosClient({ turmas, cursos, total, ativos, usuario }:
             {alunos.length > 0 && <button style={ui.btnTexto} onClick={exportarCSV}><IcDownload tamanho={15} /> Baixar CSV</button>}
           </div>
           <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+            <table className="tabela-cartoes" style={{ width: '100%', borderCollapse: 'collapse' }}>
               <thead>
                 <tr>
                   <th style={ui.th}>Matrícula</th>
-                  <th style={ui.th}>Nome</th>
+                  <th style={ui.th} data-cartao="titulo">Nome</th>
                   <th style={ui.th}>Turma</th>
                   <th style={ui.th}>Turno e dias</th>
                   <th style={ui.th}>Empresa</th>
@@ -302,7 +302,7 @@ export default function AlunosClient({ turmas, cursos, total, ativos, usuario }:
               {turmas.map(t => <option key={t.id} value={t.id}>{t.codigo_sigop} — {t.nome}</option>)}
             </select>
           </div>
-          <div style={styles.row2}>
+          <div className="grade-2" style={styles.row2}>
             <div style={styles.field}>
               <label style={ui.rotulo}>Início do Contrato</label>
               <input style={ui.campo} type="date" value={form.data_inicio_contrato} onChange={e => setForm(f => ({ ...f, data_inicio_contrato: e.target.value }))} />
@@ -312,7 +312,7 @@ export default function AlunosClient({ turmas, cursos, total, ativos, usuario }:
               <input style={ui.campo} type="date" value={form.data_termino_contrato} onChange={e => setForm(f => ({ ...f, data_termino_contrato: e.target.value }))} />
             </div>
           </div>
-          <div style={styles.row2}>
+          <div className="grade-2" style={styles.row2}>
             <div style={styles.field}>
               <label style={ui.rotulo}>Status *</label>
               <select style={ui.campo} value={form.status} onChange={e => setForm(f => ({ ...f, status: e.target.value }))}>
@@ -332,7 +332,7 @@ export default function AlunosClient({ turmas, cursos, total, ativos, usuario }:
             <label style={ui.rotulo}>Nome do Aluno *</label>
             <input style={ui.campo} value={form.nome} onChange={e => setForm(f => ({ ...f, nome: e.target.value }))} placeholder="Nome completo" required />
           </div>
-          <div style={styles.row2}>
+          <div className="grade-2" style={styles.row2}>
             <div style={styles.field}>
               <label style={ui.rotulo}>Matrícula *</label>
               <input style={ui.campo} value={form.matricula} onChange={e => setForm(f => ({ ...f, matricula: e.target.value }))} placeholder="Ex: 2025001" required />

@@ -78,7 +78,7 @@ export default function AdminClient({ usuariosIniciais }: Props) {
   }
 
   return (
-    <div style={ui.pagina}>
+    <div className="pagina" style={ui.pagina}>
       <div style={ui.cabecalho}>
         <div>
           <h1 style={ui.titulo}>Administração</h1>
@@ -106,10 +106,10 @@ export default function AdminClient({ usuariosIniciais }: Props) {
           </div>
         </div>
         <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+          <table className="tabela-cartoes" style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
               <tr>
-                <th style={ui.th}>{grupo === 'empresas' ? 'Empresa' : 'Usuário'}</th>
+                <th style={ui.th} data-cartao="titulo">{grupo === 'empresas' ? 'Empresa' : 'Usuário'}</th>
                 <th style={ui.th}>E-mail de acesso</th>
                 {grupo === 'empresas' ? <th style={ui.th}>CNPJ</th> : <th style={ui.th}>Perfil</th>}
                 <th style={ui.th}>Situação</th>

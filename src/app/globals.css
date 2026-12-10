@@ -116,3 +116,142 @@ input:focus, select:focus, textarea:focus { border-color: #002969 !important; }
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
 }
+
+/* ═══════════════════════════════════════════════════════════════════════
+   Responsivo — celular e tablet
+   ≥1024px: menu fixo ao lado · <1024px: barra no topo + menu deslizante
+   ≤640px: celular (tabelas viram cartões, espaçamentos menores)
+   As telas usam estilos inline; aqui eles são ajustados por classe.
+   ═══════════════════════════════════════════════════════════════════════ */
+html { -webkit-text-size-adjust: 100%; }
+img { max-width: 100%; }
+.app-shell { display: flex; min-height: 100vh; min-height: 100dvh; }
+.app-main { flex: 1; min-width: 0; background: #f0f4f8; }
+.topo-movel, .menu-fundo, .menu-fechar { display: none; }
+
+@media (max-width: 1023px) {
+  .app-shell { flex-direction: column; }
+  .topo-movel {
+    display: flex; align-items: center; gap: 10px;
+    position: sticky; top: 0; z-index: 900;
+    height: 56px; padding: 0 10px 0 6px;
+    padding-top: env(safe-area-inset-top);
+    background: #002969; color: #fff;
+    box-shadow: 0 1px 0 rgba(255,255,255,.08), 0 2px 8px rgba(0,0,0,.12);
+  }
+  .topo-movel .menu-botao {
+    width: 44px; height: 44px; border-radius: 8px; flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: transparent; color: #fff; position: relative;
+  }
+  .topo-movel .menu-botao:active { background: rgba(255,255,255,.12); }
+  .topo-movel .topo-titulo { flex: 1; min-width: 0; font-size: 15px; font-weight: 700; letter-spacing: .2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .topo-movel .topo-titulo small { display: block; font-size: 11px; font-weight: 500; color: rgba(255,255,255,.6); }
+  .topo-movel .topo-ponto {
+    position: absolute; top: 7px; right: 6px; min-width: 18px; height: 18px; padding: 0 5px;
+    border-radius: 9px; background: #fff; color: #002969; font-size: 10.5px; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .menu-lateral {
+    position: fixed !important; top: 0; left: 0; bottom: 0; z-index: 1001;
+    width: 280px !important; min-width: 0 !important; max-width: 86vw;
+    height: 100dvh !important;
+    transform: translateX(-105%); transition: transform .22s ease;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .menu-lateral[data-aberto="true"] { transform: none; box-shadow: 8px 0 32px rgba(0,0,0,.3); }
+  .menu-lateral .nav-item { padding: 12px 10px !important; font-size: 14.5px !important; }
+  .menu-lateral .menu-fechar + div { padding-top: 56px !important; }
+  .menu-fundo { display: block; position: fixed; inset: 0; z-index: 1000; background: rgba(15,23,42,.5); }
+  .menu-fechar {
+    display: inline-flex; position: absolute; top: 8px; right: 8px; z-index: 2;
+    width: 40px; height: 40px; border-radius: 8px; align-items: center; justify-content: center;
+    background: rgba(255,255,255,.1); color: #fff;
+  }
+
+  /* Páginas */
+  .pagina { padding: 22px 20px 40px !important; }
+  .painel-hero { padding: 24px 20px 52px !important; }
+  .painel-conteudo { padding: 0 20px 32px !important; }
+  .grade-principal { grid-template-columns: 1fr !important; }
+  .grade-stats { grid-template-columns: repeat(2, 1fr) !important; }
+  .empresa-lista { flex: 1 1 100% !important; }
+  .empresa-lista .empresa-rolagem { max-height: 340px !important; }
+  .empresa-detalhe { flex: 1 1 100% !important; padding: 18px !important; min-height: 0 !important; }
+}
+
+@media (max-width: 640px) {
+  body { font-size: 15px; }
+  /* Evita o zoom automático do iPhone ao tocar num campo */
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: 16px !important; }
+
+  .pagina { padding: 16px 12px 32px !important; }
+  .pagina h1 { font-size: 20px !important; }
+  .painel-hero { padding: 20px 16px 48px !important; }
+  .painel-hero h1 { font-size: 23px !important; }
+  .painel-conteudo { padding: 0 12px 28px !important; }
+  .grade-stats { gap: 10px !important; margin-top: -30px !important; margin-bottom: 18px !important; }
+  .grade-stats > * { padding: 14px !important; border-radius: 12px !important; }
+  .grade-stats > * > div:first-child { width: 36px !important; height: 36px !important; margin-bottom: 10px !important; }
+  .grade-2 { grid-template-columns: 1fr !important; }
+
+  /* Botões e chips com área de toque confortável */
+  .chip { padding: 9px 13px; }
+  .btn-icone { width: 40px; height: 40px; }
+
+  /* Janelas (Modal) quase em tela cheia */
+  .modal-fundo { padding: 8px !important; align-items: flex-end !important; }
+  .modal-caixa { max-height: 94dvh !important; border-radius: 14px 14px 10px 10px !important; }
+  .modal-caixa > div:first-child { padding: 14px 16px !important; }
+  .modal-corpo { padding: 16px !important; }
+
+  /* Tabelas comuns viram cartões (os rótulos vêm do cabeçalho) */
+  .tabela-cartoes, .tabela-cartoes tbody { display: block; width: 100%; }
+  .tabela-cartoes thead { display: none; }
+  .tabela-cartoes tr { display: block; padding: 12px 14px; border-bottom: 1px solid #e2e8f0; }
+  .tabela-cartoes tr:last-child { border-bottom: none; }
+  .tabela-cartoes td {
+    display: block !important; overflow: hidden;
+    padding: 4px 0 !important; border: none !important; background: none !important;
+    text-align: right !important; white-space: normal !important; max-width: none !important; width: auto !important;
+  }
+  .tabela-cartoes td[data-rotulo]::before {
+    content: attr(data-rotulo); float: left; max-width: 45%; margin-right: 12px;
+    font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: .4px;
+    text-align: left; padding-top: 2px;
+  }
+  .tabela-cartoes td.cel-titulo { display: block !important; text-align: left !important; font-size: 15px; padding-bottom: 6px !important; }
+  .tabela-cartoes td.cel-titulo::before { content: none !important; }
+  .tabela-cartoes td.cel-acoes { padding-top: 8px !important; }
+  .tabela-cartoes td.cel-acoes::before { content: none !important; }
+  .tabela-cartoes td[colspan] { display: block !important; text-align: center !important; }
+  .tabela-cartoes td > div, .tabela-cartoes td > span { text-align: inherit; }
+
+  /* Chamada: um cartão por aluno, botões grandes */
+  .tabela-chamada, .tabela-chamada tbody { display: block; width: 100%; }
+  .tabela-chamada thead { display: none; }
+  .tabela-chamada tr {
+    display: grid; grid-template-columns: 26px 1fr; column-gap: 8px; row-gap: 8px;
+    padding: 12px 12px; border-bottom: 1px solid #e2e8f0;
+  }
+  .tabela-chamada td { display: block; padding: 0 !important; border: none !important; background: none !important; }
+  .tabela-chamada td:nth-child(1) { padding-top: 2px !important; font-size: 13px; }
+  .tabela-chamada td:nth-child(3), .tabela-chamada td:nth-child(4) { grid-column: 1 / -1; text-align: left !important; }
+  .tabela-chamada td:nth-child(4):empty { display: none; }
+  .tabela-chamada [role="radiogroup"] { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); width: 100%; gap: 6px !important; }
+  .tabela-chamada [role="radio"] { width: 100% !important; height: 42px !important; font-size: 13px !important; }
+  .chamada-rodape { padding: 12px !important; padding-bottom: calc(12px + env(safe-area-inset-bottom)) !important; flex-wrap: wrap; }
+  .chamada-rodape button { flex: 1 1 100%; justify-content: center; }
+  .chamada-acoes { margin-left: 0 !important; width: 100%; }
+  .chamada-acoes button { flex: 1; justify-content: center; }
+
+  /* Termos de saúde: letras maiores para o dedo */
+  .letras-saude button { width: 40px !important; height: 40px !important; }
+
+  .esconder-celular { display: none !important; }
+}
+@media (max-width: 420px) { .topo-logo { display: none; } }
+@media (max-width: 640px) { .tabela-cartoes td:empty { display: none !important; } }
+@media (max-width: 640px) {
+  .cartao-login { padding: 28px 20px 24px !important; border-radius: 16px !important; }
+}

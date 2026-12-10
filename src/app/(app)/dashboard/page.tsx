@@ -58,7 +58,7 @@ export default async function DashboardPage() {
     <div style={s.page}>
 
       {/* ── HEADER ─────────────────────────────────────────────────── */}
-      <div style={s.hero}>
+      <div className="painel-hero" style={s.hero}>
         <div style={s.heroInner}>
           <div>
             <div style={s.heroGreeting}>Bem-vindo, {primeiroNome}</div>
@@ -69,10 +69,10 @@ export default async function DashboardPage() {
         </div>
       </div>
 
-      <div style={s.content}>
+      <div className="painel-conteudo" style={s.content}>
 
         {/* ── STAT CARDS ─────────────────────────────────────────────── */}
-        <div style={s.statsGrid}>
+        <div className="grade-stats" style={s.statsGrid}>
           <StatCard
             href="/turmas"
             label="Turmas Ativas"
@@ -104,7 +104,7 @@ export default async function DashboardPage() {
         </div>
 
         {/* ── CONTEÚDO PRINCIPAL ─────────────────────────────────────── */}
-        <div style={s.mainRow}>
+        <div className="grade-principal" style={s.mainRow}>
 
           <div style={{ minWidth: 0 }}>
           <PendenciasCard pendencias={pendencias} gestao={gestao} usuarioId={usuario.id} />
@@ -126,11 +126,11 @@ export default async function DashboardPage() {
               </div>
             ) : (
               <div style={s.tableWrap}>
-                <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                <table className="tabela-cartoes" style={{ width: '100%', borderCollapse: 'collapse' }}>
                   <thead>
                     <tr>
                       <Th>Código</Th>
-                      <Th>Turma</Th>
+                      <Th titulo>Turma</Th>
                       <Th>Curso</Th>
                       <Th>Turno</Th>
                       <Th>Período</Th>
@@ -203,9 +203,9 @@ function fmt(d: string) {
   return `${day}/${m}/${y}`
 }
 
-function Th({ children }: { children: React.ReactNode }) {
+function Th({ children, titulo }: { children: React.ReactNode; titulo?: boolean }) {
   return (
-    <th style={{
+    <th data-cartao={titulo ? 'titulo' : undefined} style={{
       padding: '10px 14px',
       textAlign: 'left',
       fontSize: '11px',

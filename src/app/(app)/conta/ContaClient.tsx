@@ -89,7 +89,7 @@ export default function ContaClient({ nome, perfil, email: emailInicial }: { nom
   const campoCodigo: React.CSSProperties = { ...ui.campo, fontSize: '20px', letterSpacing: '0.3em', textAlign: 'center', maxWidth: '240px' }
 
   return (
-    <div style={{ ...ui.pagina, maxWidth: '760px' }}>
+    <div className="pagina" style={{ ...ui.pagina, maxWidth: '760px' }}>
       <div style={ui.cabecalho}>
         <div>
           <h1 style={ui.titulo}>Minha conta</h1>

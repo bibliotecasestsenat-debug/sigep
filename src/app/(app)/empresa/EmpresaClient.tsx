@@ -147,7 +147,7 @@ export default function EmpresaClient({ usuario, alunos, frequencias, advertenci
   }
 
   return (
-    <div style={ui.pagina}>
+    <div className="pagina" style={ui.pagina}>
       <div style={{ ...ui.cabecalho, alignItems: 'center' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <div style={st.iconeEmpresa}><IcUsuario tamanho={20} /></div>
@@ -227,16 +227,16 @@ export default function EmpresaClient({ usuario, alunos, frequencias, advertenci
       {visao === 'tabela' ? (
         <div style={{ ...ui.card, overflowX: 'auto' }}>
           {filtradas.length === 0 ? <div style={ui.vazio}>Nenhum aprendiz com esses filtros.</div> : (
-            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+            <table className="tabela-cartoes" style={{ width: '100%', borderCollapse: 'collapse' }}>
               <thead><tr>
-                <th style={ui.th}>Aprendiz</th><th style={ui.th}>Turma</th><th style={ui.th}>Dias</th>
+                <th style={ui.th} data-cartao="titulo">Aprendiz</th><th style={ui.th}>Turma</th><th style={ui.th}>Dias</th>
                 <th style={{ ...ui.th, textAlign: 'right' }}>Freq.</th><th style={{ ...ui.th, textAlign: 'right' }}>Aulas</th><th style={{ ...ui.th, textAlign: 'right' }}>Presenças</th>
                 <th style={{ ...ui.th, textAlign: 'right' }}>Faltas s/ just.</th><th style={{ ...ui.th, textAlign: 'right' }}>Justificadas</th>
                 <th style={{ ...ui.th, textAlign: 'right' }}>Advert.</th><th style={{ ...ui.th, textAlign: 'right' }}>Susp.</th>
               </tr></thead>
               <tbody>
                 {filtradas.map(({ a, st: s, adv, susp }) => (
-                  <tr key={a.id} className="linha-tabela" style={{ cursor: 'pointer' }} onClick={() => { setSel(a.id); setVisao('aprendiz'); setAba('frequencia') }}>
+                  <tr key={a.id} className="linha-tabela" style={{ cursor: 'pointer' }} onClick={() => { setSel(a.id); setVisao('aprendiz'); setAba('frequencia'); irParaDetalhe() }}>
                     <td style={ui.td}><div style={{ fontWeight: 600, color: '#0f172a' }}>{a.nome}</div><div style={{ fontSize: '12px', color: '#64748b' }}>{a.matricula}</div></td>
                     <td style={ui.td}>{a.turma?.nome} <span style={{ color: '#64748b' }}>· {a.turma?.codigo_sigop}</span></td>
                     <td style={{ ...ui.td, whiteSpace: 'nowrap' }}>{rotuloDias(a.turma?.dias_semana)} · {TURNO_LABEL[a.turma?.turno ?? '']}</td>
@@ -255,14 +255,14 @@ export default function EmpresaClient({ usuario, alunos, frequencias, advertenci
       ) : (
         <div style={st.layout}>
           {/* Lista */}
-          <div style={st.lista}>
+          <div className="empresa-lista" style={st.lista}>
             {filtradas.length === 0 ? <div style={{ ...ui.vazio, padding: '32px 16px' }}>Nenhum aprendiz com esses filtros.</div> : (
-              <div style={{ maxHeight: '640px', overflowY: 'auto' }}>
+              <div className="empresa-rolagem" style={{ maxHeight: '640px', overflowY: 'auto' }}>
                 {filtradas.map(({ a, st: s, adv, susp }) => {
                   const on = sel === a.id
                   return (
                     <button key={a.id} type="button" style={{ ...st.itemAluno, background: on ? '#eff6ff' : '#fff', borderLeftColor: on ? AZUL : 'transparent' }}
-                      onClick={() => { setSel(on ? null : a.id); setAba('frequencia') }} aria-pressed={on}>
+                      onClick={() => { setSel(on ? null : a.id); setAba('frequencia'); if (!on) irParaDetalhe() }} aria-pressed={on}>
                       <div style={{ flex: 1, textAlign: 'left', minWidth: 0 }}>
                         <div style={{ fontWeight: 600, fontSize: '13px', color: '#1e293b' }}>{a.nome}</div>
                         <div style={{ fontSize: '11px', color: '#64748b', marginTop: '1px' }}>{a.matricula} · {a.turma?.codigo_sigop} · {rotuloDias(a.turma?.dias_semana)}</div>
@@ -285,7 +285,7 @@ export default function EmpresaClient({ usuario, alunos, frequencias, advertenci
           </div>
 
           {/* Detalhe */}
-          <div style={st.detalhe}>
+          <div id="empresa-detalhe" className="empresa-detalhe" style={st.detalhe}>
             {!atual ? (
               <div style={{ ...ui.vazio, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px', padding: '80px 24px' }}>
                 <span style={{ color: '#cbd5e1' }}><IcUsuario tamanho={44} /></span>
@@ -300,6 +300,12 @@ export default function EmpresaClient({ usuario, alunos, frequencias, advertenci
       )}
     </div>
   )
+}
+
+/** No celular/tablet a lista fica em cima do detalhe: ao escolher o aprendiz, rola até o detalhe. */
+function irParaDetalhe() {
+  if (typeof window === 'undefined' || window.innerWidth >= 1024) return
+  setTimeout(() => document.getElementById('empresa-detalhe')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60)
 }
 
 type Linha = { a: Aluno; st: ReturnType<typeof estatisticas>; adv: Advertencia[]; susp: Suspensao[] }
@@ -351,8 +357,8 @@ function Detalhe({ linha, freqs, aba, setAba, periodoTxt, exportando, onExportar
       {aba === 'frequencia' ? (
         freqs.length === 0 ? <div style={ui.vazio}>Nenhum registro de frequência neste período.</div> : (
           <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-              <thead><tr><th style={ui.th}>Data</th><th style={ui.th}>Dia</th><th style={{ ...ui.th, textAlign: 'center' }}>Situação</th><th style={ui.th}>Justificativa</th></tr></thead>
+            <table className="tabela-cartoes" style={{ width: '100%', borderCollapse: 'collapse' }}>
+              <thead><tr><th style={ui.th} data-cartao="titulo">Data</th><th style={ui.th}>Dia</th><th style={{ ...ui.th, textAlign: 'center' }}>Situação</th><th style={ui.th}>Justificativa</th></tr></thead>
               <tbody>
                 {freqs.map(f => {
                   const sf = statusDe(f)
@@ -557,7 +563,7 @@ const st: Record<string, React.CSSProperties> = {
   detalhe: { flex: '1 1 520px', minWidth: 0, background: '#fff', borderRadius: '10px', border: '1px solid #e2e8f0', padding: '22px', minHeight: '400px' },
   chip: { display: 'inline-block', padding: '3px 10px', background: '#f1f5f9', borderRadius: '20px', fontSize: '11px', color: '#475569', fontWeight: 500 },
   stats: { display: 'flex', gap: '10px', flexWrap: 'wrap', margin: '16px 0 8px' },
-  abas: { display: 'flex', borderBottom: '2px solid #e2e8f0', marginBottom: '14px' },
+  abas: { display: 'flex', borderBottom: '2px solid #e2e8f0', marginBottom: '14px', overflowX: 'auto' },
   aba: { padding: '8px 14px', fontSize: '13px', fontWeight: 500, color: '#64748b', background: 'none', border: 'none', borderBottom: '2px solid transparent', cursor: 'pointer', marginBottom: '-2px' },
   abaOn: { color: AZUL, borderBottom: `2px solid ${AZUL}`, fontWeight: 700 },
   pill: { display: 'inline-block', padding: '3px 10px', borderRadius: '20px', fontSize: '11px', fontWeight: 700 },

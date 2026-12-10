@@ -79,7 +79,7 @@ export default function LoginPage() {
 
   return (
     <div style={s.page}>
-      <div style={s.card}>
+      <div className="cartao-login" style={s.card}>
 
         {/* Logo */}
         <div style={s.logoArea}>

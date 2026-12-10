@@ -24,8 +24,8 @@ export default function Modal({ aberto, onFechar, titulo, children, largura = '5
   if (!aberto) return null
 
   return (
-    <div style={styles.overlay} onClick={e => { if (e.target === e.currentTarget) onFechar() }}>
-      <div style={{ ...styles.modal, maxWidth: largura }}>
+    <div className="modal-fundo" style={styles.overlay} onClick={e => { if (e.target === e.currentTarget) onFechar() }}>
+      <div className="modal-caixa" style={{ ...styles.modal, maxWidth: largura }}>
         {/* Header */}
         <div style={styles.header}>
           <h2 style={styles.titulo}>{titulo}</h2>
@@ -33,7 +33,7 @@ export default function Modal({ aberto, onFechar, titulo, children, largura = '5
         </div>
 
         {/* Content */}
-        <div style={styles.content}>
+        <div className="modal-corpo" style={styles.content}>
           {children}
         </div>
       </div>

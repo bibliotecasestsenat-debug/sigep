@@ -176,7 +176,7 @@ export default function ImportarClient({ usuarioId }: { usuarioId: string }) {
   }
 
   return (
-    <div style={styles.page}>
+    <div className="pagina" style={styles.page}>
       <div style={styles.header}>
         <div>
           <Link href="/admin" style={styles.voltar}>← Administração</Link>

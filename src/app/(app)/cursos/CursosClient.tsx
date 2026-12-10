@@ -51,7 +51,7 @@ export default function CursosClient({ cursosIniciais, resumo, usuario }: Props)
   }
 
   return (
-    <div style={ui.pagina}>
+    <div className="pagina" style={ui.pagina}>
       <div style={ui.cabecalho}>
         <div>
           <h1 style={ui.titulo}>Cursos</h1>

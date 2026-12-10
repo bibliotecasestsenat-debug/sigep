@@ -1,11 +1,12 @@
 'use client'
 
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 import type { Usuario } from '@/types/database'
-import { IcInicio, IcTurmas, IcUsuarios, IcChamada, IcDocumento, IcLivro, IcEngrenagem, IcSair, IcPredio, IcUsuario, IcSaude } from '@/components/ui/Icones'
+import { IcInicio, IcTurmas, IcUsuarios, IcChamada, IcDocumento, IcLivro, IcEngrenagem, IcSair, IcPredio, IcUsuario, IcSaude, IcMenu, IcFechar } from '@/components/ui/Icones'
 
 interface SidebarProps {
   usuario: Usuario
@@ -66,8 +67,36 @@ export default function Sidebar({ usuario, pendencias = 0, pendenciasDocs = 0, p
     !item.perfis || item.perfis.includes(usuario.perfil)
   )
 
+  // Celular e tablet: o menu abre por cima da tela (botão na barra do topo)
+  const [aberto, setAberto] = useState(false)
+  useEffect(() => { setAberto(false) }, [pathname])
+  useEffect(() => {
+    if (!aberto) return
+    const fechar = (e: KeyboardEvent) => { if (e.key === 'Escape') setAberto(false) }
+    document.addEventListener('keydown', fechar)
+    const antes = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => { document.removeEventListener('keydown', fechar); document.body.style.overflow = antes }
+  }, [aberto])
+  const atual = navItems.find(i => pathname === i.href || pathname.startsWith(i.href + '/'))
+  const totalAvisos = pendencias + pendenciasDocs + pendenciasSaude
+
   return (
-    <aside style={S.sidebar}>
+    <>
+    <header className="topo-movel">
+      <button type="button" className="menu-botao" aria-label={`Abrir o menu${totalAvisos ? ` (${totalAvisos} pendências)` : ''}`} aria-expanded={aberto} aria-controls="menu-lateral" onClick={() => setAberto(true)}>
+        <IcMenu tamanho={24} />
+        {totalAvisos > 0 && <span className="topo-ponto" aria-hidden>{totalAvisos > 99 ? '99+' : totalAvisos}</span>}
+      </button>
+      <div className="topo-titulo">
+        <small>SIGEP</small>
+        {atual?.label ?? 'SIGEP'}
+      </div>
+      <img src="/logo-sest-senat-branco.png" alt="SEST SENAT" className="topo-logo" style={{ height: '20px', width: 'auto' }} />
+    </header>
+    {aberto && <div className="menu-fundo" onClick={() => setAberto(false)} aria-hidden />}
+    <aside id="menu-lateral" className="menu-lateral" data-aberto={aberto} style={S.sidebar}>
+      <button type="button" className="menu-fechar" aria-label="Fechar o menu" onClick={() => setAberto(false)}><IcFechar tamanho={20} /></button>
       {/* Cabeçalho com logo SEST SENAT */}
       <div style={S.logoArea}>
         <LogoSidebar />
@@ -126,6 +155,7 @@ export default function Sidebar({ usuario, pendencias = 0, pendenciasDocs = 0, p
         <div style={S.version}>SIGEP v2.0 · SEST SENAT Serra/ES</div>
       </div>
     </aside>
+    </>
   )
 }
 
