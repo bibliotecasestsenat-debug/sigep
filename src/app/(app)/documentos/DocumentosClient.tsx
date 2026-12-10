@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
@@ -271,7 +272,7 @@ export default function DocumentosClient({ turmas, salas, ativosPorTurma, config
   const [erroGestao, setErroGestao] = useState('')
 
   async function anular(doc: Doc) {
-    if (!motivoGestao.trim()) { setErroGestao('Informe o motivo.'); return }
+    if (motivoGestao.trim().length < 10) { setErroGestao('Escreva o motivo da anulação (pelo menos 10 letras). Ele vai para o relatório da ADM.'); return }
     const { error } = await supabase.from(doc.tipo === 'advertencia' ? 'advertencias' : 'suspensoes')
       .update({ anulada_em: new Date().toISOString(), anulada_por: usuario.id, motivo_anulacao: motivoGestao.trim() } as never).eq('id', doc.id)
     if (error) { setErroGestao(error.message); return }
@@ -492,12 +493,18 @@ export default function DocumentosClient({ turmas, salas, ativosPorTurma, config
               </div>
 
               <h3 style={st.subtitulo}>Histórico</h3>
-              {historico.length === 0 ? <p style={{ fontSize: '13px', color: '#64748b' }}>Nenhuma advertência ou suspensão registrada.</p> : (
+              {historico.length > validos.length && (
+                <p style={{ fontSize: '12px', color: '#64748b', margin: '0 0 8px' }}>
+                  {historico.length - validos.length} documento{historico.length - validos.length !== 1 ? 's' : ''} anulado{historico.length - validos.length !== 1 ? 's' : ''} não aparece{historico.length - validos.length !== 1 ? 'm' : ''} aqui
+                  {usuario.perfil === 'adm' ? <> · <Link href="/admin/anulacoes" style={{ color: AZUL, fontWeight: 600 }}>ver no relatório de anulados</Link></> : ' (ficam no relatório da ADM)'}.
+                </p>
+              )}
+              {validos.length === 0 ? <p style={{ fontSize: '13px', color: '#64748b' }}>Nenhuma advertência ou suspensão registrada.</p> : (
                 <div style={{ overflowX: 'auto', border: '1px solid #e2e8f0', borderRadius: '8px' }}>
                   <table className="tabela-cartoes" style={{ width: '100%', borderCollapse: 'collapse' }}>
                     <thead><tr><th style={ui.th} data-cartao="titulo">Documento</th><th style={ui.th}>Data</th><th style={ui.th}>Motivo</th><th style={ui.th}>Situação</th><th style={{ ...ui.th, textAlign: 'right' }}>Ações</th></tr></thead>
                     <tbody>
-                      {historico.map(d => {
+                      {validos.map(d => {
                         const et = etapaDocumento(d)
                         const dados = dadosDoDoc(d, aluno, turmaPorId.get(d.turma_id) ?? turmaAluno, config)
                         return (
@@ -516,7 +523,7 @@ export default function DocumentosClient({ turmas, salas, ativosPorTurma, config
                               </div>
                               {anulando === d.id && (
                                 <form style={{ display: 'flex', gap: '6px', marginTop: '8px', justifyContent: 'flex-end', flexWrap: 'wrap' }} onSubmit={e => { e.preventDefault(); anular(d) }}>
-                                  <input style={{ ...ui.campo, maxWidth: '260px', padding: '6px 10px', fontSize: '13px' }} value={motivoGestao} onChange={e => setMotivoGestao(e.target.value)} placeholder="Motivo da anulação" autoFocus />
+                                  <textarea style={{ ...ui.campo, maxWidth: '340px', padding: '6px 10px', fontSize: '13px', minHeight: '60px', resize: 'vertical' }} value={motivoGestao} onChange={e => setMotivoGestao(e.target.value)} placeholder="Motivo da anulação (obrigatório)" aria-label="Motivo da anulação" required minLength={10} autoFocus />
                                   <button type="submit" style={{ ...st.btnPeq, color: '#b91c1c', borderColor: '#fecaca' }}>Anular</button>
                                   <button type="button" style={ui.btnTexto} onClick={() => setAnulando(null)}>Cancelar</button>
                                   {erroGestao && <span style={{ color: '#b91c1c', fontSize: '12px', width: '100%' }}>{erroGestao}</span>}

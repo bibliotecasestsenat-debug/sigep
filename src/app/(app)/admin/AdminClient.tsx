@@ -6,7 +6,7 @@ import { createClient } from '@/lib/supabase/client'
 import type { Usuario, Perfil } from '@/types/database'
 import Modal from '@/components/ui/Modal'
 import { ui } from '@/components/ui/estilos'
-import { BotaoIcone, IcBuscar, IcChave, IcDownload, IcMais, IcPredio } from '@/components/ui/Icones'
+import { BotaoIcone, IcBuscar, IcChave, IcDownload, IcMais, IcPredio, IcDocumento } from '@/components/ui/Icones'
 
 interface Props { usuariosIniciais: Usuario[] }
 
@@ -85,6 +85,7 @@ export default function AdminClient({ usuariosIniciais }: Props) {
           <p style={ui.subtitulo}>Acessos ao SIGEP · {usuarios.length - nEmpresas} da equipe · {nEmpresas} empresas{pendentes ? ` (${pendentes} ainda sem o primeiro acesso)` : ''}</p>
         </div>
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+          <Link href="/admin/anulacoes" style={{ ...ui.btnSecundario, textDecoration: 'none' }}><IcDocumento tamanho={16} /> Documentos anulados</Link>
           <Link href="/admin/importar" style={{ ...ui.btnSecundario, textDecoration: 'none' }}><IcDownload tamanho={16} /> Importar planilha</Link>
           <button style={ui.btnPrimario} onClick={() => { setErro(''); setForm({ ...VAZIO, perfil: grupo === 'empresas' ? 'empresa' : 'prof_cnpj', troca_obrigatoria: grupo === 'empresas' }) }}>
             <IcMais tamanho={16} /> {grupo === 'empresas' ? 'Nova empresa' : 'Novo usuário'}

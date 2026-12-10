@@ -31,6 +31,7 @@ export default function PendenciasDisciplinaresCard({ itens, gestao, usuarioId }
 
   async function dispensar(p: PendenciaDisciplinar) {
     if (!motivo.trim()) { setErro('Informe o motivo.'); return }
+    if ((p.tipo === 'anexar_advertencia' || p.tipo === 'anexar_suspensao') && motivo.trim().length < 10) { setErro('Escreva o motivo da anulação (pelo menos 10 letras). Ele vai para o relatório da ADM.'); return }
     setSalvando(true); setErro('')
     const supabase = createClient()
     const r = p.tipo === 'advertencia' || p.tipo === 'suspensao'
